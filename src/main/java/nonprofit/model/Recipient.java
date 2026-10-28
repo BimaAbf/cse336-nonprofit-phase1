@@ -36,4 +36,25 @@ public class Recipient {
         r.consentSms = v.consentSms;
         return r;
     }
+
+    public static Recipient of(Beneficiary b) {
+        Recipient r = new Recipient();
+        r.kind = "beneficiary";
+        r.id = b.id;
+        r.name = b.fullName;
+        r.phone = b.phone;
+        r.language = b.language;
+        r.consentSms = b.consentSms;
+        return r;
+    }
+
+    public static Recipient of(Registration g) {
+        Recipient r = new Recipient();
+        r.kind = "attendee";
+        r.id = g.id;
+        r.name = g.attendeeName;
+        r.email = g.attendeeEmail;
+        r.consentEmail = true;
+        return r;
+    }
 }
