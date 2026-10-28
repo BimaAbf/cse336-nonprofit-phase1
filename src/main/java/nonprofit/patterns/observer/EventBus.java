@@ -21,4 +21,27 @@ public class EventBus {
         }
         observers.get(type).add(o);
     }
+
+    public void publish(DomainEvent e) {
+        notifyAll(observers.get(e.type), e);
+        notifyAll(observers.get("*"), e);
+    }
+
+    private void notifyAll(List<Observer> list, DomainEvent e) {
+        if (list == null) {
+            return;
+        }
+        List<Observer> copy = new ArrayList<Observer>(list);
+        for (int i = 0; i < copy.size(); i++) {
+            try {
+                copy.get(i).update(e);
+            } catch (RuntimeException ex) {
+                System.out.println("Observer failed: " + ex.getMessage());
+            }
+        }
+    }
+
+    public void clear() {
+        observers.clear();
+    }
 }
