@@ -59,4 +59,19 @@ public class LookupService {
         item.extra = extra == null ? "" : extra.trim();
         return store.lookups.add(item);
     }
+
+    public void update(LookupItem i) {
+        if (i.name.trim().length() == 0) {
+            throw new DomainException("Name is required");
+        }
+        store.lookups.update(i);
+    }
+
+    public void delete(long id) {
+        LookupItem item = store.lookups.get(id);
+        if (isUsed(item)) {
+            throw new DomainException("Cannot delete: " + item.code + " is in use");
+        }
+        store.lookups.delete(id);
+    }
 }
