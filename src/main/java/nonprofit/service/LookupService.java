@@ -74,4 +74,39 @@ public class LookupService {
         }
         store.lookups.delete(id);
     }
+
+    public LookupItem byCode(String table, String code) {
+        for (LookupItem i : items(table)) {
+            if (i.code.equals(code)) {
+                return i;
+            }
+        }
+        throw new DomainException("Unknown " + table + " code: " + code);
+    }
+
+    private boolean isUsed(LookupItem item) {
+        String t = item.table;
+        String c = item.code;
+        if (t.equals("donation_types") || t.equals("payment_methods")) {
+            return donationUses(t, c);
+        }
+        if (t.equals("skills")) {
+            return skillUsed(c);
+        }
+        if (t.equals("event_types")) {
+            for (Event e : store.events.all()) {
+                if (e.eventType.equals(c)) {
+                    return true;
+                }
+            }
+        }
+        if (t.equals("need_categories")) {
+            for (Beneficiary b : store.beneficiaries.all()) {
+                if (b.needCategory.equals(c)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
