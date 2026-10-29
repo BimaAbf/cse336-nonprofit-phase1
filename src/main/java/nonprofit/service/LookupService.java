@@ -109,4 +109,30 @@ public class LookupService {
         }
         return false;
     }
+
+    private boolean donationUses(String table, String code) {
+        for (Donation d : store.donations.all()) {
+            if (table.equals("donation_types") && d.donationType.equals(code)) {
+                return true;
+            }
+            if (table.equals("payment_methods") && d.paymentMethod.equals(code)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean skillUsed(String code) {
+        for (Volunteer v : store.volunteers.all()) {
+            if (Lists.contains(v.skills, code)) {
+                return true;
+            }
+        }
+        for (Event e : store.events.all()) {
+            if (Lists.contains(e.requiredSkills, code)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
