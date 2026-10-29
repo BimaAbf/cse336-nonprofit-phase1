@@ -32,4 +32,31 @@ public class LookupService {
         }
         return result;
     }
+
+    public List<LookupItem> active(String table) {
+        List<LookupItem> result = new ArrayList<LookupItem>();
+        for (LookupItem i : items(table)) {
+            if (i.active) {
+                result.add(i);
+            }
+        }
+        return result;
+    }
+
+    public LookupItem add(String table, String code, String name, String extra) {
+        if (code == null || code.trim().length() == 0 || name == null || name.trim().length() == 0) {
+            throw new DomainException("Code and name are required");
+        }
+        for (LookupItem i : items(table)) {
+            if (i.code.equals(code.trim())) {
+                throw new DomainException("Code already exists: " + code);
+            }
+        }
+        LookupItem item = new LookupItem();
+        item.table = table;
+        item.code = code.trim();
+        item.name = name.trim();
+        item.extra = extra == null ? "" : extra.trim();
+        return store.lookups.add(item);
+    }
 }
