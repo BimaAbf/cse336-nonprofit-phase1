@@ -56,4 +56,25 @@ public class DonationService {
         LookupItem type = lookups.byCode("donation_types", d.donationType);
         return TaxStrategies.forRule(type.extra).deductible(d);
     }
+
+    public List<Donation> forDonor(long donorId) {
+        List<Donation> result = new ArrayList<Donation>();
+        for (Donation d : store.donations.all()) {
+            if (d.donorId == donorId) {
+                result.add(d);
+            }
+        }
+        return result;
+    }
+
+    private void publish(Donation d) {
+        String type = DomainEvent.DONATION;
+        if (d.status.equals("Pledged")) {
+            type = DomainEvent.PLEDGE;
+        }
+        DomainEvent event = new DomainEvent(type, "Donation " + d.receiptNo + " " + d.status);
+        event.donorId = d.donorId;
+        event.amount = d.amount;
+        bus.publish(event);
+    }
 }
