@@ -41,4 +41,19 @@ public class DonationService {
         publish(d);
         return d;
     }
+
+    public void markReceived(long donationId) {
+        Donation d = store.donations.get(donationId);
+        if (!d.status.equals("Pledged")) {
+            throw new DomainException("Only a pledged donation can be marked received");
+        }
+        d.status = "Received";
+        store.donations.update(d);
+        publish(d);
+    }
+
+    public BigDecimal deductible(Donation d) {
+        LookupItem type = lookups.byCode("donation_types", d.donationType);
+        return TaxStrategies.forRule(type.extra).deductible(d);
+    }
 }
