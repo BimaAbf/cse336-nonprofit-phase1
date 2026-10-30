@@ -95,4 +95,30 @@ public class CommunicationService {
     public List<MessageLog> log() {
         return store.messages.all();
     }
+
+    private boolean deliver(Recipient r, String code, CommunicationStrategy strategy, String subject, String body) {
+        Channel c = channels.create(code);
+        Content text = strategy.decorate(new PlainContent(body), code);
+        String address = c.addressOf(r);
+        c.send(channels.outbox(), address, subject, text.render());
+        log(r, code, address, subject, text.render(), "Sent");
+        return true;
+    }
+
+    private String problemWith(Recipient r, String code) {
+        if (code.equals("email") && !r.consentEmail) {
+            return "no email consent";
+        }
+        if (code.equals("sms") && !r.consentSms) {
+            return "no SMS consent";
+        }
+        LookupItem row = findChannel(code);
+        if (row == null || !row.active) {
+            return "channel inactive";
+        }
+        if (!channels.create(code).canReach(r)) {
+            return "no address";
+        }
+        return null;
+    }
 }
