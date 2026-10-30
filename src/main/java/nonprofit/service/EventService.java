@@ -65,4 +65,24 @@ public class EventService {
         r.attended = true;
         store.registrations.update(r);
     }
+
+    public List<Registration> registrations(long eventId) {
+        List<Registration> result = new ArrayList<Registration>();
+        for (Registration r : store.registrations.all()) {
+            if (r.eventId == eventId) {
+                result.add(r);
+            }
+        }
+        return result;
+    }
+
+    private boolean isChanged(Event a, Event b) {
+        if (a.date != null && !a.date.equals(b.date)) {
+            return true;
+        }
+        if (a.date == null && b.date != null) {
+            return true;
+        }
+        return !a.location.equals(b.location) || !a.status.equals(b.status);
+    }
 }
