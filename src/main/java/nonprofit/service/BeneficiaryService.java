@@ -1,0 +1,40 @@
+package nonprofit.service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import nonprofit.core.DomainException;
+import nonprofit.model.Beneficiary;
+import nonprofit.model.Distribution;
+import nonprofit.model.LookupItem;
+import nonprofit.repository.DataStore;
+
+/** Records aid distributions and builds the impact report. */
+public class BeneficiaryService {
+
+    private DataStore store;
+
+    public BeneficiaryService(DataStore store) {
+        this.store = store;
+    }
+
+    public Distribution distribute(long beneficiaryId, String item, int quantity, BigDecimal unitValue) {
+        store.beneficiaries.get(beneficiaryId);
+        if (item == null || item.trim().length() == 0) {
+            throw new DomainException("Item is required");
+        }
+        if (quantity < 1) {
+            throw new DomainException("Quantity must be at least 1");
+        }
+        if (unitValue.signum() < 0) {
+            throw new DomainException("Value cannot be negative");
+        }
+        Distribution d = new Distribution();
+        d.beneficiaryId = beneficiaryId;
+        d.item = item.trim();
+        d.quantity = quantity;
+        d.unitValue = unitValue;
+        return store.distributions.add(d);
+    }
+}
