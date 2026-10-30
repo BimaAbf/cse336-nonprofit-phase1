@@ -121,4 +121,34 @@ public class CommunicationService {
         }
         return null;
     }
+
+    private LookupItem findChannel(String code) {
+        for (LookupItem i : store.lookups.all()) {
+            if (i.table.equals("communication_channels") && i.code.equals(code)) {
+                return i;
+            }
+        }
+        return null;
+    }
+
+    private int countSent() {
+        int n = 0;
+        for (MessageLog m : store.messages.all()) {
+            if (m.status.equals("Sent")) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private void log(Recipient r, String channel, String address, String subject, String body, String status) {
+        MessageLog m = new MessageLog();
+        m.recipientName = r.name;
+        m.channel = channel;
+        m.address = address;
+        m.subject = subject;
+        m.body = body;
+        m.status = status;
+        store.messages.add(m);
+    }
 }
