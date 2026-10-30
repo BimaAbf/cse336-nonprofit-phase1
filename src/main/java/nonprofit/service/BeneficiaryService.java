@@ -37,4 +37,24 @@ public class BeneficiaryService {
         d.unitValue = unitValue;
         return store.distributions.add(d);
     }
+
+    public List<Distribution> forBeneficiary(long id) {
+        List<Distribution> result = new ArrayList<Distribution>();
+        for (Distribution d : store.distributions.all()) {
+            if (d.beneficiaryId == id) {
+                result.add(d);
+            }
+        }
+        return result;
+    }
+
+    public List<ImpactRow> impact() {
+        List<ImpactRow> rows = new ArrayList<ImpactRow>();
+        for (LookupItem need : store.lookups.all()) {
+            if (need.table.equals("need_categories")) {
+                rows.add(rowFor(need));
+            }
+        }
+        return rows;
+    }
 }
