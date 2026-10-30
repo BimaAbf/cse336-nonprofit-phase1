@@ -53,4 +53,30 @@ public class CommunicationService {
         }
         return result;
     }
+
+    public int sendToGroup(String kind, String subject, String body, boolean urgent) {
+        int sent = 0;
+        for (Recipient r : recipients(kind)) {
+            int before = countSent();
+            send(r, subject, body, urgent);
+            if (countSent() > before) {
+                sent++;
+            }
+        }
+        return sent;
+    }
+
+    public void send(Recipient r, String subject, String body, boolean urgent) {
+        CommunicationStrategy strategy = CommunicationStrategies.forKind(r.kind);
+        List<String> codes = strategy.channels(r, urgent);
+        for (int i = 0; i < codes.size(); i++) {
+            String code = codes.get(i);
+            String problem = problemWith(r, code);
+            if (problem != null) {
+                log(r, code, "", subject, body, "Skipped: " + problem);
+            } else if (deliver(r, code, strategy, subject, body)) {
+                return;
+            }
+        }
+    }
 }
