@@ -14,4 +14,12 @@ public class SocialMediaChannel extends Channel {
     public String code() {
         return code;
     }
+
+    public boolean canReach(Recipient r) {
+        return true;
+    }
+
+    public String addressOf(Recipient r) {
+        return "public page";
+    }
 }
