@@ -34,4 +34,27 @@ public class VolunteerService {
         }
         return new VolunteerMatcher(s).rank(candidates, e);
     }
+
+    public Assignment assign(long volunteerId, long eventId, MatchingStrategy s) {
+        Volunteer v = store.volunteers.get(volunteerId);
+        Event e = store.events.get(eventId);
+        if (isAssigned(volunteerId, eventId)) {
+            throw new DomainException("Volunteer is already assigned to this event");
+        }
+        Assignment a = new Assignment();
+        a.volunteerId = volunteerId;
+        a.eventId = eventId;
+        a.matchStrategy = s.name();
+        a.score = s.score(v, e);
+        return store.assignments.add(a);
+    }
+
+    public void logHours(long assignmentId, BigDecimal hours) {
+        if (hours.signum() <= 0) {
+            throw new DomainException("Hours must be greater than zero");
+        }
+        Assignment a = store.assignments.get(assignmentId);
+        a.hours = a.hours.add(hours).setScale(2, RoundingMode.HALF_UP);
+        store.assignments.update(a);
+    }
 }
