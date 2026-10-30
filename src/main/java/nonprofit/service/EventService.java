@@ -39,4 +39,30 @@ public class EventService {
         }
         return e;
     }
+
+    public Registration register(long eventId, String name, String email) {
+        Event e = store.events.get(eventId);
+        if (name == null || name.trim().length() == 0) {
+            throw new DomainException("Attendee name is required");
+        }
+        List<Registration> existing = registrations(eventId);
+        if (existing.size() >= e.capacity) {
+            throw new DomainException("Event is full");
+        }
+        Registration r = new Registration();
+        r.eventId = eventId;
+        r.attendeeName = name.trim();
+        r.attendeeEmail = email == null ? "" : email.trim();
+        r.ticketCode = "T" + eventId + "-" + (existing.size() + 1);
+        return store.registrations.add(r);
+    }
+
+    public void checkIn(long registrationId) {
+        Registration r = store.registrations.get(registrationId);
+        if (r.attended) {
+            throw new DomainException("Already checked in");
+        }
+        r.attended = true;
+        store.registrations.update(r);
+    }
 }
