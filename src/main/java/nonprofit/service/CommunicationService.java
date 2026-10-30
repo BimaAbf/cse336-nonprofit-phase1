@@ -79,4 +79,20 @@ public class CommunicationService {
             }
         }
     }
+
+    public void postToSocial(String channel, String text) {
+        LookupItem row = findChannel(channel);
+        if (row == null || !row.active) {
+            throw new DomainException("Channel is not available: " + channel);
+        }
+        Channel c = channels.create(channel);
+        c.send(channels.outbox(), channel, "Post", text);
+        Recipient everyone = new Recipient();
+        everyone.name = "Public";
+        log(everyone, channel, channel, "Post", text, "Sent");
+    }
+
+    public List<MessageLog> log() {
+        return store.messages.all();
+    }
 }
