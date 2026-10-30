@@ -57,4 +57,22 @@ public class VolunteerService {
         a.hours = a.hours.add(hours).setScale(2, RoundingMode.HALF_UP);
         store.assignments.update(a);
     }
+
+    public BigDecimal totalHours(long volunteerId) {
+        BigDecimal total = Money.ZERO;
+        for (Assignment a : forVolunteer(volunteerId)) {
+            total = total.add(a.hours);
+        }
+        return total;
+    }
+
+    public List<Assignment> forEvent(long eventId) {
+        List<Assignment> result = new ArrayList<Assignment>();
+        for (Assignment a : store.assignments.all()) {
+            if (a.eventId == eventId) {
+                result.add(a);
+            }
+        }
+        return result;
+    }
 }
