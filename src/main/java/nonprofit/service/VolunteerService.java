@@ -75,4 +75,23 @@ public class VolunteerService {
         }
         return result;
     }
+
+    public List<Assignment> forVolunteer(long volunteerId) {
+        List<Assignment> result = new ArrayList<Assignment>();
+        for (Assignment a : store.assignments.all()) {
+            if (a.volunteerId == volunteerId) {
+                result.add(a);
+            }
+        }
+        return result;
+    }
+
+    private boolean isAssigned(long volunteerId, long eventId) {
+        for (Assignment a : forEvent(eventId)) {
+            if (a.volunteerId == volunteerId) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
