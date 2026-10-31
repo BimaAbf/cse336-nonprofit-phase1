@@ -46,4 +46,18 @@ public class DashboardService {
     public int volunteerCount() {
         return store.volunteers.all().size();
     }
+
+    public int count(String eventType) {
+        return counters.count(eventType);
+    }
+
+    private BigDecimal total(String status) {
+        BigDecimal sum = Money.ZERO;
+        for (Donation d : store.donations.all()) {
+            if (d.status.equals(status)) {
+                sum = sum.add(d.amount);
+            }
+        }
+        return sum;
+    }
 }
