@@ -139,4 +139,24 @@ public class SampleData {
         d.unitValue = new BigDecimal("150.00");
         s.distributions.add(d);
     }
+
+    private static void donations(DataStore s) {
+        String[] types = {"general", "zakat", "sadaqah", "in_kind_goods", "gala_ticket", "sponsorship"};
+        String[] pay = {"card", "wallet", "cash", "goods", "card", "pledge"};
+        String[] status = {"Received", "Received", "Received", "Received", "Received", "Pledged"};
+        String[] amounts = {"1250.50", "3000.00", "400.00", "900.00", "500.00", "2000.00"};
+        for (int i = 0; i < types.length; i++) {
+            Donation d = new Donation();
+            d.donorId = i + 1;
+            d.donationType = types[i];
+            d.paymentMethod = pay[i];
+            d.status = status[i];
+            d.amount = new BigDecimal(amounts[i]);
+            d.receiptNo = String.format("R-%04d", i + 1);
+            d.reference = i == 3 ? "APP-77" : "";
+            d.benefitValue = i == 4 ? new BigDecimal("200.00") : new BigDecimal("0.00");
+            d.date = LocalDate.now().minusDays(5 * (i + 1));
+            s.donations.add(d);
+        }
+    }
 }
