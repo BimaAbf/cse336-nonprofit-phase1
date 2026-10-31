@@ -39,4 +39,29 @@ public class Request {
     public long optId(String name) {
         return num(name, 0);
     }
+
+    public long id(String name) {
+        long v = optId(name);
+        if (v <= 0) {
+            throw new DomainException("Missing id");
+        }
+        return v;
+    }
+
+    public LocalDate date(String name) {
+        try {
+            return LocalDate.parse(get(name));
+        } catch (DateTimeParseException ex) {
+            throw new DomainException("Date must look like 2026-01-31");
+        }
+    }
+
+    /** Second path segment, e.g. "edit" for /donors/edit. */
+    public String action() {
+        String[] parts = path.split("/");
+        if (parts.length < 3) {
+            return "";
+        }
+        return parts[2];
+    }
 }
