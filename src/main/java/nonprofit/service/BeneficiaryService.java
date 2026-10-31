@@ -57,4 +57,24 @@ public class BeneficiaryService {
         }
         return rows;
     }
+
+    private ImpactRow rowFor(LookupItem need) {
+        ImpactRow row = new ImpactRow();
+        row.need = need.name;
+        for (Beneficiary b : store.beneficiaries.all()) {
+            if (b.needCategory.equals(need.code)) {
+                row.households++;
+                row.people += b.householdSize;
+                addDistributions(row, b.id);
+            }
+        }
+        return row;
+    }
+
+    private void addDistributions(ImpactRow row, long beneficiaryId) {
+        for (Distribution d : forBeneficiary(beneficiaryId)) {
+            row.distributions++;
+            row.value = row.value.add(d.unitValue.multiply(new BigDecimal(d.quantity)));
+        }
+    }
 }
