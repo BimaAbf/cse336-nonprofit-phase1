@@ -94,4 +94,49 @@ public class SampleData {
             s.volunteers.add(v);
         }
     }
+
+    private static void events(DataStore s) {
+        String[] titles = {"Winter Gala Dinner", "First Aid Workshop", "Ramadan Food Drive"};
+        String[] types = {"fundraiser", "workshop", "food_drive"};
+        String[] skills = {"photography", "first_aid", "logistics,driving"};
+        for (int i = 0; i < titles.length; i++) {
+            Event e = new Event();
+            e.title = titles[i];
+            e.eventType = types[i];
+            e.requiredSkills = skills[i];
+            e.date = LocalDate.now().plusDays(10 + 14 * i);
+            e.location = "Cairo community hall " + (i + 1);
+            e.capacity = 40 + 10 * i;
+            e.ticketPrice = new BigDecimal(i == 0 ? "500.00" : "0.00");
+            s.events.add(e);
+        }
+        String[] guests = {"Laila Mansour", "Amr Zaki", "Farida Kamel"};
+        for (int i = 0; i < guests.length; i++) {
+            Registration r = new Registration();
+            r.eventId = 1;
+            r.attendeeName = guests[i];
+            r.attendeeEmail = "guest" + (i + 1) + "@example.com";
+            r.ticketCode = "T1-" + (i + 1);
+            s.registrations.add(r);
+        }
+    }
+
+    private static void beneficiaries(DataStore s) {
+        String[] names = {"Fatma Ali", "Mahmoud Saeed", "Zeinab Hamed", "Ibrahim Nabil"};
+        String[] needs = {"food", "education", "health", "housing"};
+        for (int i = 0; i < names.length; i++) {
+            Beneficiary b = new Beneficiary();
+            b.fullName = names[i];
+            b.phone = "+20 100 000 30" + (i + 10);
+            b.needCategory = needs[i];
+            b.householdSize = 3 + i;
+            s.beneficiaries.add(b);
+        }
+        Distribution d = new Distribution();
+        d.beneficiaryId = 1;
+        d.item = "Food box";
+        d.quantity = 2;
+        d.unitValue = new BigDecimal("150.00");
+        s.distributions.add(d);
+    }
 }
