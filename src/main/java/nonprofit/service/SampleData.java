@@ -65,4 +65,33 @@ public class SampleData {
             lookup(s, table, list[i], name, "");
         }
     }
+
+    private static void donors(DataStore s) {
+        String[] names = {"Mona Samir", "Karim Fawzy", "Salma Lotfy", "Omar Ezzat", "Nadia Ragab", "Delta Trading Co"};
+        for (int i = 0; i < names.length; i++) {
+            Donor d = new Donor();
+            d.fullName = names[i];
+            d.email = "donor" + (i + 1) + "@example.com";
+            d.phone = "+20 100 000 10" + (i + 10);
+            d.donorType = i == 5 ? "company" : "individual";
+            d.consentSms = i % 2 == 0;
+            d.consentEmail = i != 3;
+            s.donors.add(d);
+        }
+    }
+
+    private static void volunteers(DataStore s) {
+        String[] names = {"Hassan Helmy", "Dina Shawky", "Tarek Nassar", "Rana Barakat", "Sherif Wahba"};
+        String[] skills = {"first_aid,driving", "teaching,translation", "logistics,driving", "photography", "first_aid,teaching"};
+        String[] days = {"Fri,Sat", "Sat", "Thu,Fri", "Sun,Mon", "Fri"};
+        for (int i = 0; i < names.length; i++) {
+            Volunteer v = new Volunteer();
+            v.fullName = names[i];
+            v.email = "volunteer" + (i + 1) + "@example.com";
+            v.phone = "+20 100 000 20" + (i + 10);
+            v.skills = skills[i];
+            v.availability = days[i];
+            s.volunteers.add(v);
+        }
+    }
 }
