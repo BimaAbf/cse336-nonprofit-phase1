@@ -31,4 +31,19 @@ public class DashboardService {
     public BigDecimal totalPledged() {
         return total("Pledged");
     }
+
+    public int upcomingEvents() {
+        int n = 0;
+        for (Event e : store.events.all()) {
+            boolean future = e.date != null && !e.date.isBefore(LocalDate.now());
+            if (future && !e.status.equals("Cancelled")) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    public int volunteerCount() {
+        return store.volunteers.all().size();
+    }
 }
