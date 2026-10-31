@@ -23,4 +23,20 @@ public class Request {
     public boolean flag(String name) {
         return params.containsKey(name);
     }
+
+    public int num(String name, int fallback) {
+        String v = get(name);
+        if (v.equals("")) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException ex) {
+            throw new DomainException("Not a whole number: " + name);
+        }
+    }
+
+    public long optId(String name) {
+        return num(name, 0);
+    }
 }
