@@ -23,4 +23,12 @@ public class DashboardService {
     public int donorCount() {
         return store.donors.all().size();
     }
+
+    public BigDecimal totalReceived() {
+        return total("Received");
+    }
+
+    public BigDecimal totalPledged() {
+        return total("Pledged");
+    }
 }
