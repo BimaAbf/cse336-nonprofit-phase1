@@ -1,0 +1,26 @@
+package nonprofit.controller;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
+import java.util.Map;
+import nonprofit.core.DomainException;
+
+/** One incoming web request: method, path and form/query parameters. */
+public class Request {
+    public String method = "GET";
+    public String path = "/";
+    public Map<String, String> params = new HashMap<String, String>();
+
+    public String get(String name) {
+        String v = params.get(name);
+        if (v == null) {
+            return "";
+        }
+        return v.trim();
+    }
+
+    public boolean flag(String name) {
+        return params.containsKey(name);
+    }
+}
