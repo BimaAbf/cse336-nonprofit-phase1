@@ -72,4 +72,14 @@ public class Html {
         }
         return choice(label, name, codes, names, selected);
     }
+
+    public static String form(String action, String inner) {
+        return "<form method=\"post\" action=\"" + action + "\">" + inner + "<button>Save</button></form>";
+    }
+
+    /** A one-button POST form that sends id (and optional extra hidden fields). */
+    public static String button(String action, String hidden, String label) {
+        return "<form class=\"inline\" method=\"post\" action=\"" + action + "\">" + hidden
+                + "<button>" + esc(label) + "</button></form>";
+    }
 }
