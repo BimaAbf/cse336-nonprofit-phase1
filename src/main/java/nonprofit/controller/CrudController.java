@@ -27,4 +27,30 @@ public abstract class CrudController implements Controller {
     protected Response other(Request r) {
         return null;
     }
+
+    public Response handle(Request r) {
+        String a = r.action();
+        if (a.equals("")) {
+            return Response.page(Layout.page(title(), listPage()));
+        }
+        if (a.equals("new")) {
+            return Response.page(Layout.page("New", formPage(0)));
+        }
+        if (a.equals("edit")) {
+            return Response.page(Layout.page("Edit", formPage(r.id("id"))));
+        }
+        if (a.equals("save")) {
+            save(r);
+            return Response.redirect(base());
+        }
+        if (a.equals("delete")) {
+            remove(r.id("id"));
+            return Response.redirect(base());
+        }
+        Response o = other(r);
+        if (o == null) {
+            return Response.notFound("Unknown page " + r.path);
+        }
+        return o;
+    }
 }
