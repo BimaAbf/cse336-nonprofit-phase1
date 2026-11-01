@@ -82,4 +82,13 @@ public class Html {
         return "<form class=\"inline\" method=\"post\" action=\"" + action + "\">" + hidden
                 + "<button>" + esc(label) + "</button></form>";
     }
+
+    public static String hidden(String name, long value) {
+        return "<input type=\"hidden\" name=\"" + name + "\" value=\"" + value + "\">";
+    }
+
+    public static String actions(String base, long id) {
+        return link(base + "/view?id=" + id, "View") + " " + link(base + "/edit?id=" + id, "Edit") + " "
+                + button(base + "/delete", hidden("id", id), "Delete");
+    }
 }
