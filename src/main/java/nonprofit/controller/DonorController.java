@@ -27,4 +27,32 @@ public class DonorController extends CrudController {
     protected String listPage() {
         return DonorView.list(app.store.donors.all());
     }
+
+    protected String formPage(long id) {
+        Donor d = new Donor();
+        if (id > 0) {
+            d = app.store.donors.get(id);
+        }
+        return DonorView.form(d);
+    }
+
+    protected void save(Request r) {
+        Donor d = new Donor();
+        d.id = r.optId("id");
+        d.fullName = r.get("fullName");
+        d.donorType = r.get("donorType");
+        d.email = r.get("email");
+        d.phone = r.get("phone");
+        d.language = r.get("language");
+        d.consentEmail = r.flag("consentEmail");
+        d.consentSms = r.flag("consentSms");
+        if (d.fullName.equals("")) {
+            throw new DomainException("Name is required");
+        }
+        if (d.id == 0) {
+            app.store.donors.add(d);
+        } else {
+            app.store.donors.update(d);
+        }
+    }
 }
