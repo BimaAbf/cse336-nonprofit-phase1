@@ -38,4 +38,24 @@ public class Html {
     public static String input(String label, String name, String value) {
         return "<p><label>" + esc(label) + " <input name=\"" + name + "\" value=\"" + esc(value) + "\"></label></p>";
     }
+
+    public static String check(String label, String name, boolean on) {
+        String checked = "";
+        if (on) {
+            checked = " checked";
+        }
+        return "<p><label><input type=\"checkbox\" name=\"" + name + "\"" + checked + "> " + esc(label) + "</label></p>";
+    }
+
+    public static String choice(String label, String name, String[] values, String[] names, String selected) {
+        StringBuilder sb = new StringBuilder("<p><label>" + esc(label) + " <select name=\"" + name + "\">");
+        for (int i = 0; i < values.length; i++) {
+            String sel = "";
+            if (values[i].equals(selected)) {
+                sel = " selected";
+            }
+            sb.append("<option value=\"" + esc(values[i]) + "\"" + sel + ">" + esc(names[i]) + "</option>");
+        }
+        return sb.append("</select></label></p>").toString();
+    }
 }
