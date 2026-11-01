@@ -55,4 +55,21 @@ public class DonorController extends CrudController {
             app.store.donors.update(d);
         }
     }
+
+    protected void remove(long id) {
+        app.store.donors.delete(id);
+    }
+
+    protected Response other(Request r) {
+        if (!r.action().equals("view")) {
+            return null;
+        }
+        Donor d = app.store.donors.get(r.id("id"));
+        List<Donation> list = app.donations.forDonor(d.id);
+        BigDecimal total = Money.ZERO;
+        for (int i = 0; i < list.size(); i++) {
+            total = total.add(app.donations.deductible(list.get(i)));
+        }
+        return Response.page(Layout.page(d.fullName, DonorView.detail(d, list, total)));
+    }
 }
