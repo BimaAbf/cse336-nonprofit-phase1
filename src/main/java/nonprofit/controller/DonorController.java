@@ -19,4 +19,12 @@ public class DonorController extends CrudController {
     protected String base() {
         return "/donors";
     }
+
+    protected String title() {
+        return "Donors";
+    }
+
+    protected String listPage() {
+        return DonorView.list(app.store.donors.all());
+    }
 }
