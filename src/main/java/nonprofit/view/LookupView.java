@@ -26,4 +26,19 @@ public class LookupView {
                 + Html.input("Extra", "extra", "");
         return Html.table(new String[] {"Code", "Edit", ""}, rows) + "<h2>Add</h2>" + Html.form("/lookups/add", add);
     }
+
+    private static String hiddenName(String name) {
+        return "<input type=\"hidden\" name=\"name\" value=\"" + Html.esc(name) + "\">";
+    }
+
+    private static String editForm(String name, LookupItem i) {
+        String checked = "";
+        if (i.active) {
+            checked = " checked";
+        }
+        return "<form method=\"post\" action=\"/lookups/update\">" + Html.hidden("id", i.id) + hiddenName(name)
+                + "<input name=\"label\" value=\"" + Html.esc(i.name) + "\"> <input name=\"extra\" value=\""
+                + Html.esc(i.extra) + "\"> <input type=\"checkbox\" name=\"active\"" + checked + "> active "
+                + "<button>Save</button></form>";
+    }
 }
