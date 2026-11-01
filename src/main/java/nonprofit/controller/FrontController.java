@@ -38,4 +38,24 @@ public class FrontController implements HttpHandler {
         }
         ex.close();
     }
+
+    private String readBody(InputStream in) throws IOException {
+        return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+
+    private void parse(String text, Request r) throws UnsupportedEncodingException {
+        if (text == null || text.equals("")) {
+            return;
+        }
+        String[] pairs = text.split("&");
+        for (int i = 0; i < pairs.length; i++) {
+            int eq = pairs[i].indexOf('=');
+            if (eq < 0) {
+                r.params.put(URLDecoder.decode(pairs[i], "UTF-8"), "");
+            } else {
+                String key = URLDecoder.decode(pairs[i].substring(0, eq), "UTF-8");
+                r.params.put(key, URLDecoder.decode(pairs[i].substring(eq + 1), "UTF-8"));
+            }
+        }
+    }
 }
