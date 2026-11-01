@@ -30,4 +30,12 @@ public class Html {
         }
         return sb.append("</table>").toString();
     }
+
+    public static String link(String href, String text) {
+        return "<a href=\"" + href + "\">" + esc(text) + "</a>";
+    }
+
+    public static String input(String label, String name, String value) {
+        return "<p><label>" + esc(label) + " <input name=\"" + name + "\" value=\"" + esc(value) + "\"></label></p>";
+    }
 }
