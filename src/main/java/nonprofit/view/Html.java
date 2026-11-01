@@ -58,4 +58,18 @@ public class Html {
         }
         return sb.append("</select></label></p>").toString();
     }
+
+    public static String options(String label, String name, String[] values, String selected) {
+        return choice(label, name, values, values, selected);
+    }
+
+    public static String lookup(String label, String name, List<LookupItem> items, String selected) {
+        String[] codes = new String[items.size()];
+        String[] names = new String[items.size()];
+        for (int i = 0; i < codes.length; i++) {
+            codes[i] = items.get(i).code;
+            names[i] = items.get(i).name;
+        }
+        return choice(label, name, codes, names, selected);
+    }
 }
