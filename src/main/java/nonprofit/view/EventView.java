@@ -61,4 +61,29 @@ public class EventView {
         }
         return Html.table(new String[] {"Attendee", "Ticket", ""}, rows);
     }
+
+    private static String assignments(Event e, List<Assignment> list, DataStore store) {
+        List<String[]> rows = new ArrayList<String[]>();
+        for (int i = 0; i < list.size(); i++) {
+            Assignment a = list.get(i);
+            String form = "<form class=\"inline\" method=\"post\" action=\"/events/hours\">" + Html.hidden("id", e.id)
+                    + Html.hidden("assignment", a.id) + "<input name=\"hours\" size=\"4\"><button>Log hours</button></form>";
+            rows.add(new String[] {store.volunteers.get(a.volunteerId).fullName, a.hours.toString(), form});
+        }
+        return Html.table(new String[] {"Volunteer", "Hours", ""}, rows);
+    }
+
+    private static String suggestions(Event e, List<Match> matches, String strategy) {
+        String[] codes = {"skills", "availability", "balanced"};
+        List<String[]> rows = new ArrayList<String[]>();
+        for (int i = 0; i < matches.size(); i++) {
+            Match m = matches.get(i);
+            String hidden = Html.hidden("id", e.id) + Html.hidden("volunteer", m.volunteer.id)
+                    + "<input type=\"hidden\" name=\"strategy\" value=\"" + strategy + "\">";
+            rows.add(new String[] {m.volunteer.fullName, "" + m.score, Html.button("/events/assign", hidden, "Assign")});
+        }
+        String pick = "<form method=\"get\" action=\"/events/view\">" + Html.hidden("id", e.id)
+                + Html.options("Strategy", "strategy", codes, strategy) + "<button>Rank</button></form>";
+        return pick + Html.table(new String[] {"Volunteer", "Score", ""}, rows);
+    }
 }
