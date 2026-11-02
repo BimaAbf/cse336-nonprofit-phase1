@@ -36,4 +36,29 @@ public class EventView {
         f += Html.input("Ticket price", "ticketPrice", e.ticketPrice.toString());
         return Html.form("/events/save", f);
     }
+
+    public static String detail(Event e, List<Registration> regs, List<Assignment> assigned,
+            List<Match> matches, String strategy, DataStore store) {
+        String id = Html.hidden("id", e.id);
+        String reg = Html.input("Name", "name", "") + Html.input("Email", "email", "");
+        return "<p>" + Html.esc(e.date + " at " + e.location + ", ticket " + Money.format(e.ticketPrice)) + "</p>"
+                + "<h2>Registrations</h2>" + registrations(e, regs)
+                + Html.form("/events/register", id + reg)
+                + "<h2>Volunteers assigned</h2>" + assignments(e, assigned, store)
+                + "<h2>Suggested volunteers</h2>" + suggestions(e, matches, strategy);
+    }
+
+    private static String registrations(Event e, List<Registration> regs) {
+        List<String[]> rows = new ArrayList<String[]>();
+        for (int i = 0; i < regs.size(); i++) {
+            Registration r = regs.get(i);
+            String hidden = Html.hidden("id", e.id) + Html.hidden("reg", r.id);
+            String state = "Checked in";
+            if (!r.attended) {
+                state = Html.button("/events/checkin", hidden, "Check in");
+            }
+            rows.add(new String[] {r.attendeeName, r.ticketCode, state});
+        }
+        return Html.table(new String[] {"Attendee", "Ticket", ""}, rows);
+    }
 }
