@@ -28,4 +28,29 @@ public class EventController extends CrudController {
     protected String listPage() {
         return EventView.list(app.store.events.all());
     }
+
+    protected String formPage(long id) {
+        Event e = new Event();
+        if (id > 0) {
+            e = app.store.events.get(id);
+        }
+        return EventView.form(e, app.lookups.active("event_types"));
+    }
+
+    protected void save(Request r) {
+        Event e = new Event();
+        e.id = r.optId("id");
+        e.title = r.get("title");
+        e.eventType = r.get("eventType");
+        e.status = r.get("status");
+        e.date = r.date("date");
+        e.location = r.get("location");
+        e.capacity = r.num("capacity", 50);
+        e.requiredSkills = r.get("requiredSkills");
+        e.ticketPrice = Money.parse(r.get("ticketPrice"));
+        if (e.title.equals("")) {
+            throw new DomainException("Title is required");
+        }
+        app.events.save(e);
+    }
 }
