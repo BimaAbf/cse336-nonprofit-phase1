@@ -68,4 +68,27 @@ public class App {
         bus.subscribe(DomainEvent.DONATION, thanks);
         bus.subscribe(DomainEvent.PLEDGE, thanks);
     }
+
+    public HttpServer start(int port) throws IOException {
+        Router router = new Router();
+        router.add("", new DashboardController(this));
+        router.add("donors", new DonorController(this));
+        router.add("donations", new DonationController(this));
+        router.add("volunteers", new VolunteerController(this));
+        router.add("events", new EventController(this));
+        router.add("beneficiaries", new BeneficiaryController(this));
+        router.add("communication", new CommunicationController(this));
+        router.add("lookups", new LookupController(this));
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        server.createContext("/", new FrontController(router));
+        server.start();
+        return server;
+    }
+
+    public static void main(String[] args) throws IOException {
+        App app = new App();
+        SampleData.load(app.store);
+        app.start(8080);
+        System.out.println("Open http://localhost:8080/");
+    }
 }
