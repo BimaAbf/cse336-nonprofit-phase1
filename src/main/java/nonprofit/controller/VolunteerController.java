@@ -15,4 +15,12 @@ public class VolunteerController extends CrudController {
     protected String base() {
         return "/volunteers";
     }
+
+    protected String title() {
+        return "Volunteers";
+    }
+
+    protected String listPage() {
+        return VolunteerView.list(app.store.volunteers.all());
+    }
 }
