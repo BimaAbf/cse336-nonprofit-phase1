@@ -51,4 +51,24 @@ public class BeneficiaryController extends CrudController {
             app.store.beneficiaries.update(b);
         }
     }
+
+    protected void remove(long id) {
+        app.store.beneficiaries.delete(id);
+    }
+
+    protected Response other(Request r) {
+        String a = r.action();
+        if (a.equals("impact")) {
+            return Response.page(Layout.page("Impact", BeneficiaryView.impact(app.beneficiaries.impact())));
+        }
+        if (a.equals("distribute")) {
+            app.beneficiaries.distribute(r.id("id"), r.get("item"), r.num("quantity", 1), Money.parse(r.get("unitValue")));
+            return Response.redirect("/beneficiaries/view?id=" + r.id("id"));
+        }
+        if (a.equals("view")) {
+            Beneficiary b = app.store.beneficiaries.get(r.id("id"));
+            return Response.page(Layout.page(b.fullName, BeneficiaryView.detail(b, app.beneficiaries.forBeneficiary(b.id))));
+        }
+        return null;
+    }
 }
