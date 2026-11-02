@@ -26,4 +26,21 @@ public class CommunicationView {
         }
         return result;
     }
+
+    private static String logTable(List<MessageLog> log) {
+        List<String[]> rows = new ArrayList<String[]>();
+        for (int i = log.size() - 1; i >= 0; i--) {
+            MessageLog m = log.get(i);
+            rows.add(new String[] {m.recipientName, m.channel, m.subject, m.status});
+        }
+        return Html.table(new String[] {"Recipient", "Channel", "Subject", "Status"}, rows);
+    }
+
+    private static String outboxList(List<String> lines) {
+        StringBuilder sb = new StringBuilder("<pre>");
+        for (int i = 0; i < lines.size(); i++) {
+            sb.append(Html.esc(lines.get(i))).append('\n');
+        }
+        return sb.append("</pre>").toString();
+    }
 }
