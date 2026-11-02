@@ -38,4 +38,18 @@ public class DonationController implements Controller {
         }
         return Response.notFound("Unknown page " + r.path);
     }
+
+    private Donation read(Request r) {
+        Donation d = new Donation();
+        d.donorId = r.id("donorId");
+        d.amount = Money.parse(r.get("amount"));
+        d.donationType = r.get("donationType");
+        d.paymentMethod = r.get("paymentMethod");
+        d.reference = r.get("reference");
+        d.benefitValue = Money.parse(r.get("benefitValue"));
+        if (!r.get("date").equals("")) {
+            d.date = r.date("date");
+        }
+        return d;
+    }
 }
