@@ -67,4 +67,43 @@ public class EventController extends CrudController {
         }
         return new SkillMatchStrategy();
     }
+
+    private Response back(long eventId) {
+        return Response.redirect("/events/view?id=" + eventId);
+    }
+
+    protected Response other(Request r) {
+        String a = r.action();
+        if (a.equals("view")) {
+            return view(r);
+        }
+        if (a.equals("register")) {
+            app.events.register(r.id("id"), r.get("name"), r.get("email"));
+            return back(r.id("id"));
+        }
+        if (a.equals("checkin")) {
+            app.events.checkIn(r.id("reg"));
+            return back(r.id("id"));
+        }
+        if (a.equals("assign")) {
+            app.volunteers.assign(r.id("volunteer"), r.id("id"), strategy(r.get("strategy")));
+            return back(r.id("id"));
+        }
+        if (a.equals("hours")) {
+            app.volunteers.logHours(r.id("assignment"), Money.parse(r.get("hours")));
+            return back(r.id("id"));
+        }
+        return null;
+    }
+
+    private Response view(Request r) {
+        Event e = app.store.events.get(r.id("id"));
+        String name = r.get("strategy");
+        if (name.equals("")) {
+            name = "skills";
+        }
+        String body = EventView.detail(e, app.events.registrations(e.id), app.volunteers.forEvent(e.id),
+                app.volunteers.suggest(e.id, strategy(name)), name, app.store);
+        return Response.page(Layout.page(e.title, body));
+    }
 }
