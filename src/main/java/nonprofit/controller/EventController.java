@@ -53,4 +53,18 @@ public class EventController extends CrudController {
         }
         app.events.save(e);
     }
+
+    protected void remove(long id) {
+        app.store.events.delete(id);
+    }
+
+    private MatchingStrategy strategy(String name) {
+        if (name.equals("availability")) {
+            return new AvailabilityMatchStrategy();
+        }
+        if (name.equals("balanced")) {
+            return new BalancedMatchStrategy();
+        }
+        return new SkillMatchStrategy();
+    }
 }
