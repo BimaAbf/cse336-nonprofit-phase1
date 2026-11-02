@@ -16,4 +16,12 @@ public class BeneficiaryController extends CrudController {
     protected String base() {
         return "/beneficiaries";
     }
+
+    protected String title() {
+        return "Beneficiaries";
+    }
+
+    protected String listPage() {
+        return BeneficiaryView.list(app.store.beneficiaries.all());
+    }
 }
