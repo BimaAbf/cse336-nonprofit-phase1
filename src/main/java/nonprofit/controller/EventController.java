@@ -20,4 +20,12 @@ public class EventController extends CrudController {
     protected String base() {
         return "/events";
     }
+
+    protected String title() {
+        return "Events";
+    }
+
+    protected String listPage() {
+        return EventView.list(app.store.events.all());
+    }
 }
