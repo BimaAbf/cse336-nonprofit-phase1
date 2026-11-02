@@ -52,4 +52,17 @@ public class VolunteerController extends CrudController {
             app.store.volunteers.update(v);
         }
     }
+
+    protected void remove(long id) {
+        app.store.volunteers.delete(id);
+    }
+
+    protected Response other(Request r) {
+        if (!r.action().equals("view")) {
+            return null;
+        }
+        Volunteer v = app.store.volunteers.get(r.id("id"));
+        String body = VolunteerView.detail(v, app.volunteers.forVolunteer(v.id), app.volunteers.totalHours(v.id), app.store);
+        return Response.page(Layout.page(v.fullName, body));
+    }
 }
