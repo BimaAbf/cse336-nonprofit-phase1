@@ -3,3 +3,6 @@ out/
 data/
 __pycache__/
 *.class
+
+# private study material, not part of the submission
+docs/Study-Guide.*
