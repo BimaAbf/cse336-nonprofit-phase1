@@ -1,0 +1,119 @@
+@startuml observer
+title Observer - the EventBus notifies observers of domain events (nonprofit.patterns.observer)
+skinparam classAttributeIconSize 0
+hide empty members
+
+note as Publishers
+Publishers (model.service)
+DonationService     -> DonationReceived, PledgeRecorded
+RecordService       -> RecordChanged, EventUpdated
+EventService        -> AttendeeRegistered
+VolunteerService    -> VolunteerAssigned, HoursLogged
+BeneficiaryService  -> DistributionRecorded
+LookupService       -> RecordChanged
+each calls bus.publish(new Events.X(...))
+end note
+
+note as Wiring
+ObserverWiring.wire() subscribes
+DomainEvent          -> AuditLogObserver
+DomainEvent          -> DashboardCounters
+DonationReceived     -> DonorThankYouNotifier
+AttendeeRegistered   -> TicketConfirmationNotifier
+EventUpdated         -> EventChangeNotifier
+VolunteerAssigned    -> VolunteerAssignmentNotifier
+DistributionRecorded -> DistributionNotifier
+end note
+
+class "EventBus" as Bus <<Subject, Singleton>> {
+  -instance: EventBus {static}
+  -observers: Map<Class, List<Observer>>
+  +getInstance(): EventBus {static}
+  +subscribe(type, Observer)
+  +unsubscribe(type, Observer)
+  +publish(DomainEvent)
+}
+
+interface "Observer" as Observer {
+  +update(DomainEvent)
+}
+
+interface "DomainEvent" as DomainEvent {
+  +occurredAt(): LocalDateTime
+  +describe(): String
+  +name(): String
+}
+
+class "DonationReceived" as Received <<record>> {
+  donationId, donorId,
+  amount: BigDecimal
+}
+
+class "EventUpdated" as Updated <<record>> {
+  eventId, title,
+  changes: List<Change>
+}
+
+note as Others
+Other Events.* records
+RecordChanged, PledgeRecorded,
+AttendeeRegistered, VolunteerAssigned,
+HoursLogged, DistributionRecorded
+end note
+
+class "AuditLogObserver" as Audit {
+  -audit: Repository<AuditEntry>
+  +update(event)
+}
+
+class "DashboardCounters" as Counters {
+  -counts: Map<String, Integer>
+  -amountReceived: BigDecimal
+  +update(event)
+  +counts()
+  +amountReceived()
+}
+
+class "DonorThankYouNotifier" as Thanks {
+  +update(event)
+}
+
+class "TicketConfirmationNotifier" as Ticket {
+  +update(event)
+}
+
+class "EventChangeNotifier" as Change {
+  +update(event)
+}
+
+class "VolunteerAssignmentNotifier" as Assign {
+  +update(event)
+}
+
+class "DistributionNotifier" as Dist {
+  +update(event)
+}
+
+class "CommunicationService" as Comm {
+  +sendTemplate(recipient, topic, ...)
+}
+
+DomainEvent <|.. Received
+DomainEvent <|.. Updated
+Bus o--> "0..*" Observer : notifies
+Bus ..> DomainEvent : publish(event)
+Publishers ..> Bus : publish()
+Observer <|.. Audit
+Observer <|.. Counters
+Observer <|.. Thanks
+Thanks ..> Comm
+Observer <|.. Ticket
+Ticket ..> Comm
+Observer <|.. Change
+Change ..> Comm
+Observer <|.. Assign
+Assign ..> Comm
+Observer <|.. Dist
+Dist ..> Comm
+
+@enduml

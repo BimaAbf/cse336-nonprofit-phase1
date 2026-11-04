@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="950" viewBox="0 0 1640 950" font-family="Consolas, 'Courier New', monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<defs><marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 z" fill="#fff" stroke="#333" stroke-width="1.3"/></marker><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#333" stroke="#333"/></marker><marker id="odiamond" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#333"/></marker></defs>
+<rect width="1640" height="950" fill="#ffffff"/>
+<text x="20" y="30" font-size="18" font-weight="bold" fill="#0a4f48">Factory - configuration-driven creation of donation methods and channels (nonprofit.patterns.factory)</text>
+<path d="M187.2,119.5 L248.6,119.5 L248.6,135.0 L310.0,135.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+<path d="M644.8,135.0 L722.4,135.0 L722.4,122.5 L800.0,122.5" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+<path d="M577.8,70.0 L577.8,45.0 L1282.9,45.0 L1282.9,70.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+<path d="M216.8,619.5 L278.4,619.5 L278.4,643.5 L340.0,643.5" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+<path d="M689.6,643.5 L769.8,643.5 L769.8,624.0 L850.0,624.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+<path d="M1214.4,624.0 L1277.2,624.0 L1277.2,619.5 L1340.0,619.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M130.8,340.0 L130.8,300.0 L948.9,300.0 L948.9,175.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M406.0,340.0 L406.0,300.0 L948.9,300.0 L948.9,175.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M699.7,340.0 L699.7,300.0 L948.9,300.0 L948.9,175.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M986.0,340.0 L986.0,300.0 L948.9,300.0 L948.9,175.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M1276.0,340.0 L1276.0,300.0 L948.9,300.0 L948.9,175.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M396.4,830.0 L396.4,790.0 L1032.2,790.0 L1032.2,668.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M644.9,830.0 L644.9,790.0 L1032.2,790.0 L1032.2,668.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M877.5,830.0 L877.5,790.0 L1032.2,790.0 L1032.2,668.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M1128.6,830.0 L1128.6,790.0 L1032.2,790.0 L1032.2,668.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<rect x="30" y="80" width="157.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="108.6" y="98" text-anchor="middle" font-size="12" fill="#5f6b7a">«client»</text>
+<text x="108.6" y="115" text-anchor="middle" font-weight="bold">DonationService</text>
+<line x1="30" y1="126" x2="187.2" y2="126" stroke="#2d3a45"/>
+<line x1="30" y1="134" x2="187.2" y2="134" stroke="#2d3a45"/>
+<text x="40" y="150">+ record(Donation)</text>
+<rect x="310" y="70" width="334.8" height="130" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="477.4" y="88" text-anchor="middle" font-size="12" fill="#5f6b7a">«Factory»</text>
+<text x="477.4" y="105" text-anchor="middle" font-weight="bold">DonationMethodFactory</text>
+<line x1="310" y1="116" x2="644.8" y2="116" stroke="#2d3a45"/>
+<text x="320" y="132">- PRODUCTS: Map&lt;String, Supplier&gt; {static}</text>
+<text x="320" y="149">- mapping: Map&lt;String, String&gt;</text>
+<line x1="310" y1="158" x2="644.8" y2="158" stroke="#2d3a45"/>
+<text x="320" y="174">+ create(processor): DonationMethod</text>
+<text x="320" y="191">+ processors(): Set&lt;String&gt;</text>
+<rect x="800" y="70" width="297.8" height="105" fill="#f3f6fa" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="948.9" y="88" text-anchor="middle" font-size="12" fill="#5f6b7a">«abstract Product»</text>
+<text x="948.9" y="105" text-anchor="middle" font-weight="bold" font-style="italic">DonationMethod</text>
+<line x1="800" y1="116" x2="1097.8" y2="116" stroke="#2d3a45"/>
+<text x="810" y="132">+ validate(Donation): List&lt;String&gt;</text>
+<text x="810" y="149"># extraChecks(Donation)</text>
+<text x="810" y="166">+ process(Donation): ProcessingResult</text>
+<rect x="1210" y="70" width="364.4" height="141" fill="#fffbea" stroke="#2d3a45" stroke-width="1.4" rx="4" stroke-dasharray="5,3"/>
+<text x="1392.2" y="88" text-anchor="middle" font-weight="bold">config/settings.properties</text>
+<line x1="1210" y1="99" x2="1574.4" y2="99" stroke="#2d3a45"/>
+<text x="1220" y="115">factory.donation.online=OnlineDonationMethod</text>
+<text x="1220" y="132">factory.donation.cheque=ChequeDonationMethod</text>
+<text x="1220" y="149">factory.donation.offline=OfflineDonationMethod</text>
+<text x="1220" y="166">factory.donation.in_kind=InKindDonationMethod</text>
+<text x="1220" y="183">factory.donation.pledge=PledgeDonationMethod</text>
+<text x="1220" y="200">key = PaymentMethod processor (look-up)</text>
+<rect x="30" y="340" width="201.6" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="130.8" y="358" text-anchor="middle" font-weight="bold">OnlineDonationMethod</text>
+<line x1="30" y1="369" x2="231.6" y2="369" stroke="#2d3a45"/>
+<text x="40" y="385">-&gt; Received, SIM-TXN ref</text>
+<line x1="30" y1="394" x2="231.6" y2="394" stroke="#2d3a45"/>
+<text x="40" y="410">+ process(d)</text>
+<rect x="320" y="340" width="172.0" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="406.0" y="358" text-anchor="middle" font-weight="bold">ChequeDonationMethod</text>
+<line x1="320" y1="369" x2="492.0" y2="369" stroke="#2d3a45"/>
+<text x="330" y="385">needs cheque no.</text>
+<text x="330" y="402">-&gt; Pledged</text>
+<line x1="320" y1="411" x2="492.0" y2="411" stroke="#2d3a45"/>
+<text x="330" y="427">+ process(d)</text>
+<rect x="610" y="340" width="179.4" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="699.7" y="358" text-anchor="middle" font-weight="bold">OfflineDonationMethod</text>
+<line x1="610" y1="369" x2="789.4" y2="369" stroke="#2d3a45"/>
+<text x="620" y="385">cash / transfer</text>
+<text x="620" y="402">-&gt; Received</text>
+<line x1="610" y1="411" x2="789.4" y2="411" stroke="#2d3a45"/>
+<text x="620" y="427">+ process(d)</text>
+<rect x="900" y="340" width="172.0" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="986.0" y="358" text-anchor="middle" font-weight="bold">InKindDonationMethod</text>
+<line x1="900" y1="369" x2="1072.0" y2="369" stroke="#2d3a45"/>
+<text x="910" y="385">needs description</text>
+<text x="910" y="402">-&gt; Received</text>
+<line x1="900" y1="411" x2="1072.0" y2="411" stroke="#2d3a45"/>
+<text x="910" y="427">+ process(d)</text>
+<rect x="1190" y="340" width="172.0" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1276.0" y="358" text-anchor="middle" font-weight="bold">PledgeDonationMethod</text>
+<line x1="1190" y1="369" x2="1362.0" y2="369" stroke="#2d3a45"/>
+<text x="1200" y="385">promise</text>
+<text x="1200" y="402">-&gt; Pledged</text>
+<line x1="1190" y1="411" x2="1362.0" y2="411" stroke="#2d3a45"/>
+<text x="1200" y="427">+ process(d)</text>
+<rect x="30" y="580" width="186.8" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="123.4" y="598" text-anchor="middle" font-size="12" fill="#5f6b7a">«client»</text>
+<text x="123.4" y="615" text-anchor="middle" font-weight="bold">CommunicationService</text>
+<line x1="30" y1="626" x2="216.8" y2="626" stroke="#2d3a45"/>
+<line x1="30" y1="634" x2="216.8" y2="634" stroke="#2d3a45"/>
+<text x="40" y="650">+ send(recipient, ...)</text>
+<rect x="340" y="570" width="349.6" height="147" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="514.8" y="588" text-anchor="middle" font-size="12" fill="#5f6b7a">«Factory»</text>
+<text x="514.8" y="605" text-anchor="middle" font-weight="bold">ChannelFactory</text>
+<line x1="340" y1="616" x2="689.6" y2="616" stroke="#2d3a45"/>
+<text x="350" y="632">- PRODUCTS: Map&lt;String, BiFunction&gt; {static}</text>
+<text x="350" y="649">- mapping: Map&lt;String, String&gt;</text>
+<text x="350" y="666">- outbox: Outbox</text>
+<line x1="340" y1="675" x2="689.6" y2="675" stroke="#2d3a45"/>
+<text x="350" y="691">+ supports(code): boolean</text>
+<text x="350" y="708">+ create(code): Channel</text>
+<rect x="850" y="580" width="364.4" height="88" fill="#f3f6fa" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1032.2" y="598" text-anchor="middle" font-size="12" fill="#5f6b7a">«abstract Product»</text>
+<text x="1032.2" y="615" text-anchor="middle" font-weight="bold" font-style="italic">Channel</text>
+<line x1="850" y1="626" x2="1214.4" y2="626" stroke="#2d3a45"/>
+<text x="860" y="642">+ code(): String</text>
+<text x="860" y="659">+ send(address, subject, body): DeliveryResult</text>
+<rect x="1340" y="580" width="231.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1455.6" y="598" text-anchor="middle" font-weight="bold">Outbox</text>
+<line x1="1340" y1="609" x2="1571.2" y2="609" stroke="#2d3a45"/>
+<text x="1350" y="625">data/outbox.txt</text>
+<line x1="1340" y1="634" x2="1571.2" y2="634" stroke="#2d3a45"/>
+<text x="1350" y="650">+ write(channel, to, fields)</text>
+<rect x="340" y="830" width="112.8" height="62" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="396.4" y="848" text-anchor="middle" font-weight="bold">EmailChannel</text>
+<line x1="340" y1="859" x2="452.8" y2="859" stroke="#2d3a45"/>
+<line x1="340" y1="867" x2="452.8" y2="867" stroke="#2d3a45"/>
+<text x="350" y="883">+ send(...)</text>
+<rect x="570" y="830" width="149.8" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="644.9" y="848" text-anchor="middle" font-weight="bold">SmsChannel</text>
+<line x1="570" y1="859" x2="719.8" y2="859" stroke="#2d3a45"/>
+<text x="580" y="875">160-char segments</text>
+<line x1="570" y1="884" x2="719.8" y2="884" stroke="#2d3a45"/>
+<text x="580" y="900">+ send(...)</text>
+<rect x="810" y="830" width="135.0" height="62" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="877.5" y="848" text-anchor="middle" font-weight="bold">WhatsAppChannel</text>
+<line x1="810" y1="859" x2="945.0" y2="859" stroke="#2d3a45"/>
+<line x1="810" y1="867" x2="945.0" y2="867" stroke="#2d3a45"/>
+<text x="820" y="883">+ send(...)</text>
+<rect x="1050" y="830" width="157.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1128.6" y="848" text-anchor="middle" font-weight="bold">SocialMediaChannel</text>
+<line x1="1050" y1="859" x2="1207.2" y2="859" stroke="#2d3a45"/>
+<text x="1060" y="875">facebook, x</text>
+<line x1="1050" y1="884" x2="1207.2" y2="884" stroke="#2d3a45"/>
+<text x="1060" y="900">+ send(...)</text>
+<rect x="217.4" y="117.2" width="62.5" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="248.6" y="129.2" text-anchor="middle" font-size="12" fill="#0a4f48">create()</text>
+<rect x="694.6" y="118.8" width="55.7" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="722.4" y="130.8" text-anchor="middle" font-size="12" fill="#0a4f48">creates</text>
+<rect x="909.3" y="35.0" width="42.0" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="930.4" y="47.0" text-anchor="middle" font-size="12" fill="#0a4f48">reads</text>
+<rect x="247.2" y="621.5" width="62.5" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="278.4" y="633.5" text-anchor="middle" font-size="12" fill="#0a4f48">create()</text>
+<rect x="742.0" y="623.8" width="55.7" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="769.8" y="635.8" text-anchor="middle" font-size="12" fill="#0a4f48">creates</text>
+<rect x="1252.8" y="611.8" width="48.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="1277.2" y="623.8" text-anchor="middle" font-size="12" fill="#0a4f48">writes</text>
+</svg>

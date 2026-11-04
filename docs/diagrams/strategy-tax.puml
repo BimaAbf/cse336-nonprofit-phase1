@@ -1,0 +1,53 @@
+@startuml strategy-tax
+title Strategy - tax-deductible amount per donation type (nonprofit.patterns.strategy.tax)
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "DonationService" as Service <<Context>> {
+  +deductionFor(Donation): Deduction
+  +receipt(long id): Receipt
+  +taxStatement(long donorId, int year)
+}
+
+interface "TaxDeductionStrategy" as Strategy {
+  BY_RULE: Map<String, TaxDeductionStrategy>
+  +calculate(Donation): Deduction
+  +forRule(String rule) {static}
+}
+
+class "Deduction" as Deduction <<record>> {
+  deductible: BigDecimal
+  explanation: String
+}
+
+class "FullDeductionStrategy" as Full {
+  deductible = amount
+  +calculate(donation)
+}
+
+class "InKindAppraisalStrategy" as InKind {
+  deductible = appraised value,
+  0 until an appraisal ref exists
+  +calculate(donation)
+}
+
+class "BenefitAdjustedStrategy" as Benefit {
+  deductible = amount -benefit
+  (e.g. gala dinner value)
+  +calculate(donation)
+}
+
+note as Note
+Selected from the look-up table
+DonationType.extra (tax rule) = full | in_kind | benefit
+TaxDeductionStrategy.forRule(rule) -> BY_RULE.get(rule)
+The admin changes a rule on the Look-up tables page, no code change.
+end note
+
+Service ..> Strategy : forRule(rule)
+Strategy ..> Deduction : returns
+Strategy <|.. Full
+Strategy <|.. InKind
+Strategy <|.. Benefit
+
+@enduml

@@ -1,0 +1,56 @@
+@startuml strategy-matching
+title Strategy - volunteer matching, chosen on the event page (nonprofit.patterns.strategy.matching)
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "VolunteerService" as Service {
+  +suggest(eventId, strategyKey)
+  +assign(eventId, volunteerId, key)
+}
+
+class "VolunteerMatcher" as Matcher <<Context>> {
+  +STRATEGIES: Map<String, MatchingStrategy>
+  -strategy: MatchingStrategy
+  +setStrategy(MatchingStrategy)
+  +rank(volunteers, event, limit): List<Match>
+}
+
+interface "MatchingStrategy" as Strategy {
+  +key(): String
+  +label(): String
+  +score(Volunteer, Event): Score
+}
+
+class "Match" as Match <<record>> {
+  volunteer: Volunteer
+  score: BigDecimal
+  reasons: List<String>
+}
+
+class "SkillMatchStrategy" as Skill {
+  % of required skills
+  +score(volunteer, event)
+}
+
+class "AvailabilityMatchStrategy" as Availability {
+  100 if free on event day
+  +score(volunteer, event)
+}
+
+class "BalancedMatchStrategy" as Balanced {
+  -skills: MatchingStrategy
+  -availability: MatchingStrategy
+  60 % skills +40 % day
+  +score(volunteer, event)
+}
+
+Service --> Matcher : owns
+Matcher o--> "1" Strategy : current strategy
+Matcher ..> Match : creates
+Strategy <|.. Skill
+Strategy <|.. Availability
+Strategy <|.. Balanced
+Balanced --> Availability : reuses
+Balanced --> Skill : reuses
+
+@enduml
