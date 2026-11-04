@@ -1,0 +1,85 @@
+package nonprofit.patterns.observer;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * PATTERN: Observer + Singleton | ROLE: Subject (keeps the observer list and notifies it on
+ *          publish) and Singleton (one bus for the whole application)
+ * WHY: when a donation arrives several independent things must happen: a thank-you message,
+ *      an audit entry, a dashboard counter. The service that records the donation only calls
+ *      publish(); a new reaction is added by subscribing a new observer, without editing it.
+ *
+ * Observers subscribe to an event class; subscribing to DomainEvent.class receives every event.
+ */
+public final class EventBus {
+
+    private static volatile EventBus instance;
+
+    private final Map<Class<? extends DomainEvent>, List<Observer>> observers = new ConcurrentHashMap<>();
+
+    private EventBus() {
+    }
+
+    public static EventBus getInstance() {
+        EventBus local = instance;
+        if (local == null) {
+            synchronized (EventBus.class) {
+                local = instance;
+                if (local == null) {
+                    local = new EventBus();
+                    instance = local;
+                }
+            }
+        }
+        return local;
+    }
+
+    public void subscribe(Class<? extends DomainEvent> type, Observer observer) {
+        List<Observer> list = observers.computeIfAbsent(type, t -> new CopyOnWriteArrayList<>());
+        if (!list.contains(observer)) {
+            list.add(observer);
+        }
+    }
+
+    public void unsubscribe(Class<? extends DomainEvent> type, Observer observer) {
+        List<Observer> list = observers.get(type);
+        if (list != null) {
+            list.remove(observer);
+        }
+    }
+
+    /** Remove every subscription; the application calls this before wiring its observers. */
+    public void unsubscribeAll() {
+        observers.clear();
+    }
+
+    /** Observers interested in this event: subscribed to its class or to a parent type. */
+    public List<Observer> observersOf(DomainEvent event) {
+        List<Observer> interested = new ArrayList<>();
+        observers.forEach((type, list) -> {
+            if (type.isInstance(event)) {
+                list.stream().filter(o -> !interested.contains(o)).forEach(interested::add);
+            }
+        });
+        return interested;
+    }
+
+    /**
+     * Notify every interested observer. A failing observer (for example a message that cannot
+     * be sent) is reported and skipped, so it never cancels the donation that caused the event.
+     */
+    public void publish(DomainEvent event) {
+        for (Observer observer : observersOf(event)) {
+            try {
+                observer.update(event);
+            } catch (RuntimeException e) {
+                System.err.println("Observer " + observer.getClass().getSimpleName()
+                        + " failed on " + event.name() + ": " + e.getMessage());
+            }
+        }
+    }
+}
