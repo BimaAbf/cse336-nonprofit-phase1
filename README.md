@@ -1,5 +1,7 @@
 # Non-Profit Management System - CSE336 Design Patterns (Phase 1)
 
+**Team:** 23P0279 Ibrahim Ahmed Mohamed Aly; 23P0314 Omar Ahmed Shabaan; 23P0286 Marwan Haitham
+
 A local admin web application for a fictitious non-profit, the **Nour Community Foundation**
 (Cairo). It covers donations, volunteers, events, beneficiaries and communication, and is built to
 show the Phase 1 design patterns: **Strategy, Observer, Decorator, Factory, Singleton, MVC** and

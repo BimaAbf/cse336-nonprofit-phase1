@@ -1,0 +1,355 @@
+% =====================================================================
+%  ASU Engineering I-CHEP - Report Template (filled in)
+%  Software Requirements Specification - Non-Profit Management System
+%  Compile: pdflatex SRS.tex   (run twice for the table of contents)
+% =====================================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{mathptmx}            % Times New Roman for text + math
+\usepackage{fancyhdr}            % Custom headers / footers
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+% -- Header / Footer ---------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ASU-ENG-ICHEP}
+\fancyhead[R]{CSE336 -- Software Requirements Specification}
+\fancyfoot[L]{Fall 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single,
+  showstringspaces=false, aboveskip=1em, belowskip=1em
+}
+
+\begin{document}
+
+% ========================= FRONT PAGE =========================
+\thispagestyle{empty}
+\begin{center}
+    \includegraphics[height=5cm]{LOGO.png} \\
+    \vspace{0.3cm}
+    {\large Ain Shams University - Faculty of Engineering I-CHEP} \\
+    \vspace{2.5cm}
+
+    {\Huge \textbf{Non-Profit Management System}} \\
+    \vspace{0.4cm}
+    {\Large \textbf{Software Requirements Specification}} \\
+    \vspace{0.4cm}
+    {\large \textbf{Software Design Patterns - CSE336 (Phase 1)}} \\
+    \vspace{1cm}
+    {\large November 2026} \\
+
+    \vspace{3cm}
+
+    \textbf{Submitted to:} \\
+    \todo{Professor name} \\
+    \todo{TA name}
+
+    \vspace{0.5cm}
+    \rule{0.8\textwidth}{1pt}
+    \vspace{0.5cm}
+
+\end{center}
+
+\begin{flushleft}
+    \textbf{Submitted by:} \\[0.3cm]
+    - 23P0279: Ibrahim Ahmed Mohamed Aly \\
+    - 23P0314: Omar Ahmed Shabaan \\
+    - 23P0286: Marwan Haitham \\
+\end{flushleft}
+
+\newpage
+\setcounter{page}{1}
+
+% ========================= TOC & FIGURES =========================
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+
+% =====================================================================
+\section{Introduction}
+
+\subsection{Purpose}
+This document specifies the requirements of the Non-Profit Management System: a local web application that lets a small non-profit organisation manage donors, donations, volunteers, events, beneficiaries and communication from one place. It is written for the course instructor, the development team and anyone who needs to verify that the system does what the client needs.
+
+\subsection{Scope}
+The system records donors and donations (online, cheque, cash, transfer, in-kind and pledges), produces receipts and annual tax statements, manages volunteers and their hours, plans events with registration and check-in, suggests volunteers for events, tracks beneficiaries and the aid distributed to them, and sends messages in Arabic and English through simulated channels (email, SMS, WhatsApp, social media). It also provides a dashboard, an audit log, an impact view and editable look-up tables.
+
+Phase 1 covers the design (class diagrams), the Phase 1 design patterns (Strategy, Observer, Decorator, Factory, Singleton, MVC) and the CRUD of the look-up tables. All money is in Egyptian pounds (EGP) with two decimals. The organisation in the examples, the Nour Community Foundation in Cairo, is fictitious.
+
+\textbf{Out of scope (Phase 2 or later):} user login and roles, volunteer certificates, monthly recurring donations, automatic reminders, and real delivery of email, SMS, WhatsApp or social posts.
+
+\subsection{Definitions and Abbreviations}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning} \\ \midrule
+SRS & Software Requirements Specification, this document. \\
+Donor & A person or company that gives money or goods. \\
+Beneficiary & A person or household that receives aid. \\
+Pledge & A promised donation that has not yet been received. \\
+Distribution & A handing out of goods or services to a beneficiary. \\
+Look-up table & An admin-editable list of allowed values, for example payment methods. \\
+CRUD & Create, Read, Update, Delete. \\
+MVC & Model-View-Controller architecture. \\
+EGP & Egyptian pound. \\ \bottomrule
+\end{tabularx}
+
+\subsection{References}
+\begin{itemize}[noitemsep]
+  \item CSE336 Phase 1 assignment brief and grading criteria.
+  \item E. Gamma, R. Helm, R. Johnson, J. Vlissides, \emph{Design Patterns: Elements of Reusable Object-Oriented Software}.
+  \item IEEE Std 830-1998, structure of a software requirements specification.
+  \item Project files: \texttt{README.md}, \texttt{docs/Client-Requirements.md}, \texttt{docs/Pattern-Map.md}, \texttt{docs/diagrams/}.
+\end{itemize}
+
+\subsection{Overview}
+Section 2 describes the product and its users. Section 3 lists the specific requirements. Section 4 describes the design and the patterns used. Section 5 explains how the requirements were gathered. The appendix traces each requirement to the implementation.
+
+% =====================================================================
+\section{Overall Description}
+
+\subsection{Product Perspective}
+The product is a standalone Java application with a built-in web server. Staff open it in a browser on the same computer (\texttt{http://127.0.0.1:8080}). It does not depend on any external service or database: data is kept in memory and saved to a local file after every change.
+
+\subsection{Product Functions}
+\begin{itemize}[noitemsep]
+  \item Manage donors and record donations by several payment methods, with receipts and tax statements.
+  \item Manage volunteers (skills, availability, hours) and events (registration, tickets, check-in), and suggest suitable volunteers.
+  \item Manage beneficiaries, their needs and the distributions made to them.
+  \item Send messages to donors, volunteers and beneficiaries on the right channel and in the right language.
+  \item Show a dashboard, an audit log and impact figures.
+  \item Let administrators edit six reference lists without a programmer.
+\end{itemize}
+
+\subsection{User Classes}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{User} & \textbf{Needs} \\ \midrule
+Administrator / staff member & Records data, sends messages, runs events, edits look-up tables, reads the dashboard and audit log. In Phase 1 all staff have the same access. \\
+Volunteer coordinator & Finds suitable volunteers for events, records hours, notifies volunteers of changes. \\
+Programme manager & Records beneficiaries and distributions, reads impact figures. \\ \bottomrule
+\end{tabularx}
+
+Donors, volunteers and beneficiaries do not use the system directly; they receive messages and documents from it.
+
+\subsection{Operating Environment}
+One Windows PC with Java 17 or newer and a web browser. No internet connection is needed.
+
+\subsection{Constraints}
+\begin{itemize}[noitemsep]
+  \item Written in Java, using the design patterns required by the course.
+  \item No framework and no database server; the JDK web server and file persistence are used.
+  \item The server listens only on 127.0.0.1 and has no login (local demonstration).
+\end{itemize}
+
+\subsection{Assumptions and Dependencies}
+\begin{itemize}[noitemsep]
+  \item The organisation is fictitious and all sample data is invented.
+  \item Messaging is simulated and written to a file, so no real recipient is contacted.
+  \item The extended requirements must be confirmed with real stakeholders (Section~5).
+\end{itemize}
+
+% =====================================================================
+\section{Specific Requirements}
+Status: \textbf{Done} = implemented and tested; \textbf{Partial} = a simple version exists; \textbf{Later} = outside Phase 1.
+
+\subsection{Functional Requirements}
+
+\subsubsection{Donors and Donations}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Status} \\ \midrule
+FR-01 & The system shall record donors, both people and companies. & Done \\
+FR-02 & The system shall record a donation with donor, amount and donation type. & Done \\
+FR-03 & The system shall support several donation methods: online card, cheque, cash, transfer, in-kind and pledge. A cheque shall require a cheque number and remain pledged until received. & Done \\
+FR-04 & The system shall produce a printable receipt for each donation and an annual tax statement for each donor. & Done \\
+FR-05 & The receipt shall show the tax-deductible amount according to the donation type's tax rule (full, appraised goods, or gala minus benefit). & Done \\
+FR-06 & The system shall track pledges: record a promise, mark it received later, and show the pledged total on the dashboard. & Done \\
+FR-07 & Monthly recurring donations. & Later \\ \bottomrule
+\end{tabularx}
+
+\subsubsection{Volunteers and Events}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Status} \\ \midrule
+FR-10 & The system shall record volunteers with their skills and availability. & Done \\
+FR-11 & The system shall suggest volunteers for an event by qualification and preference. The coordinator shall choose the matching rule per event (balanced, skills, availability) and inactive volunteers shall be excluded. & Done \\
+FR-12 & The system shall track volunteer hours per assignment and in total per volunteer. & Done \\
+FR-13 & The system shall create, edit and track events of configurable types (fundraisers, workshops, outreach). & Done \\
+FR-14 & The system shall register attendees, issue a ticket code and record check-in. & Done \\
+FR-15 & A change to an event shall notify its attendees and volunteers automatically; urgent changes shall use a fast channel (WhatsApp or SMS). Event reminders can be sent manually. & Partial \\
+FR-16 & Volunteer certificates; automatic shift reminder 24 hours before an event. & Later \\ \bottomrule
+\end{tabularx}
+
+\subsubsection{Beneficiaries and Impact}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Status} \\ \midrule
+FR-20 & The system shall record beneficiaries (households) and their needs by category. & Done \\
+FR-21 & The system shall record distributions of resources and services to a beneficiary. & Done \\
+FR-22 & The system shall show impact figures per need category: households, people, distributions and value. & Done \\ \bottomrule
+\end{tabularx}
+
+\subsubsection{Communication}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Status} \\ \midrule
+FR-30 & The system shall send messages to donors, volunteers and beneficiaries through email, SMS and WhatsApp, and post to social media (Facebook, X). In Phase 1 these channels are simulated and written to an outbox file. & Done (simulated) \\
+FR-31 & Messages shall be in the recipient's language (Arabic, English or both). & Done \\
+FR-32 & The system shall respect per-channel consent. A recipient without consent shall never be contacted, and the skip shall be logged. & Done \\
+FR-33 & Non-urgent messages shall tell the recipient how to unsubscribe. & Partial \\
+FR-34 & Messages to beneficiaries shall be short Arabic SMS with no branding and no tracking link. & Done \\
+FR-35 & A recorded donation shall automatically trigger a thank-you message. & Done \\ \bottomrule
+\end{tabularx}
+
+\subsubsection{Administration}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Status} \\ \midrule
+FR-40 & The system shall let an administrator create, edit, re-order, deactivate and delete entries in six look-up tables: donation types, payment methods, volunteer skills, event types, need categories and communication channels, each with an Arabic name. & Done \\
+FR-41 & A look-up entry in use by a record shall not be deletable; inactive entries shall not appear in forms; codes shall be validated and unique. & Done \\
+FR-42 & The system shall record every change in an audit log showing what changed and when. & Done \\
+FR-43 & The system shall show a dashboard with key figures and live counters. & Done \\
+FR-44 & Login with roles that restrict who sees beneficiary data. & Later \\ \bottomrule
+\end{tabularx}
+
+\subsection{External Interface Requirements}
+\begin{itemize}[noitemsep]
+  \item \textbf{User interface:} server-rendered HTML pages in a standard web browser, one section per module (Dashboard, Donors, Donations, Volunteers, Events, Beneficiaries, Impact, Messages, Look-up tables). Receipt pages are printable.
+  \item \textbf{Hardware:} one personal computer.
+  \item \textbf{Software:} Java 17 or newer; a web browser.
+  \item \textbf{Communication:} HTTP on 127.0.0.1, default port 8080 (changeable). No outbound connection.
+\end{itemize}
+
+\subsection{Non-Functional Requirements}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{How it is met} \\ \midrule
+NFR-01 & Runs on one Windows PC, offline, started with one command. & \texttt{run.cmd}; JDK only; server bound to 127.0.0.1. \\
+NFR-02 & Data survives restarts. & Saved to \texttt{data/nonprofit.dat} after every change. \\
+NFR-03 & Money is exact. & \texttt{BigDecimal}, two decimals, EGP. \\
+NFR-04 & No real personal data in the sample. & Fictitious names, example.com emails, +20 100 000 xxxx phones. \\
+NFR-05 & No message really leaves the computer. & All channels write to \texttt{data/outbox.txt}. \\
+NFR-06 & Maintainability: new payment methods, channels or audiences need little code. & Factory with configuration; one Strategy per audience. \\
+NFR-07 & Reliability: a failing listener shall not cancel a donation. & The event bus catches and logs listener errors. \\
+NFR-08 & Testability: behaviour is covered by automatic tests. & 51 JUnit tests, including a real-server check of 204 pages. \\
+NFR-09 & Security (Phase 1): the application is for local use only. & Bound to 127.0.0.1, no real credentials stored. Authentication is planned for Phase 2. \\ \bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Design Considerations}
+
+\subsection{Architecture}
+The system follows the Model-View-Controller pattern. A single front controller receives every HTTP request, a router selects the controller of the module, the controller calls a service (business rules), the service uses repositories (storage) and publishes events, and a view class turns the result into HTML.
+
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+\textbf{Layer} & \textbf{Package} & \textbf{Responsibility} \\ \midrule
+Model & \texttt{model}, \texttt{model/service}, \texttt{model/repository} & Entities, business rules, storage. \\
+View & \texttt{view} & HTML generation only. \\
+Controller & \texttt{controller} & Request handling and coordination. \\
+Patterns & \texttt{patterns/*} & Strategy, Observer, Decorator, Factory, Singleton. \\ \bottomrule
+\end{tabularx}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{mvc-packages.png}
+  \caption{MVC packages and the flow of a request.}
+  \label{fig:mvc}
+\end{figure}
+
+\subsection{Design Patterns Used}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Pattern} & \textbf{Used for} \\ \midrule
+Strategy & Communication rules per audience, tax deduction rules, volunteer matching rules. \\
+Observer & An event bus publishes donation, registration, assignment and distribution events; the audit log, dashboard counters and notifiers react independently. \\
+Decorator & Messages are wrapped at run time with Arabic translation, branding, signature, tracking link and unsubscribe footer. \\
+Factory & Creates the donation method and the communication channel from a configured key. \\
+Singleton & One configuration object and one event bus for the whole application. \\
+MVC & Separation of data, presentation and control. \\ \bottomrule
+\end{tabularx}
+
+\subsection{Domain Class Diagram}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{domain-class-diagram.png}
+  \caption{Domain class diagram.}
+  \label{fig:domain}
+\end{figure}
+
+Further diagrams, one per pattern, are in \texttt{docs/diagrams}.
+
+% =====================================================================
+\section{Requirements Gathering}
+Basic requirements come from the assignment brief. Extended requirements are derived from interviews with three stakeholder groups: a donor, a volunteer coordinator and a programme manager. The interview guide is in \texttt{docs/Client-Requirements.md}.
+
+\textcolor{red}{\textbf{Team to complete before submission:}} insert the real interview details (role, date, main answers) in the table below, and keep, change or remove each extended requirement so that it matches what the interviewees really said. The extended requirements listed here come from draft answers and are marked ``to confirm''.
+
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+\textbf{Interviewee role} & \textbf{Date} & \textbf{Main points} \\ \midrule
+\todo{Donor} & \todo{date} & \todo{real answers} \\
+\todo{Volunteer coordinator} & \todo{date} & \todo{real answers} \\
+\todo{Programme manager} & \todo{date} & \todo{real answers} \\ \bottomrule
+\end{tabularx}
+
+\subsection{Extended Requirements (to confirm with the interviews)}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Related} \\ \midrule
+ER-01 & Messages in the recipient's language; look-up entries have an Arabic name. & FR-31, FR-40 \\
+ER-02 & Per-channel consent; skipped contacts are logged. & FR-32 \\
+ER-03 & Unsubscribe instruction in non-urgent messages. & FR-33 \\
+ER-04 & WhatsApp as a channel. & FR-30 \\
+ER-05 & Pledge tracking. & FR-06 \\
+ER-06 & Receipts show the tax-deductible amount by gift type. & FR-05 \\
+ER-07 & Matching rule per event; inactive volunteers excluded. & FR-11 \\
+ER-08 & Urgent changes reach volunteers on a fast channel. & FR-15 \\
+ER-09 & Admins edit reference lists without code changes. & FR-40 \\
+ER-10 & Beneficiary privacy: SMS only, no branding, no tracking. & FR-34 \\
+ER-11 & Impact figures per need category. & FR-22 \\
+ER-12 & Audit log of every change. & FR-42 \\
+ER-13 to ER-15 & Monthly donations, shift reminders, login with roles. & Later \\ \bottomrule
+\end{tabularx}
+
+% =====================================================================
+\appendix
+\section{Traceability to the Implementation}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where in the system} \\ \midrule
+FR-01, FR-02, FR-04 & Donors and Donations pages; receipt and annual statement pages. \\
+FR-03, FR-06 & \texttt{DonationMethodFactory}, pledge method, ``Mark received''. \\
+FR-05 & \texttt{TaxDeductionStrategy} and its three implementations. \\
+FR-10 to FR-14 & Volunteers and Events pages; \texttt{MatchingStrategy}, \texttt{VolunteerMatcher}. \\
+FR-15 & \texttt{EventChangeNotifier}, \texttt{VolunteerCommunicationStrategy}. \\
+FR-20 to FR-22 & Beneficiaries and Impact pages. \\
+FR-30 to FR-35 & \texttt{ChannelFactory}, \texttt{CommunicationStrategy}, decorators, \texttt{Notifiers}. \\
+FR-40, FR-41 & \texttt{LookupService}, \texttt{LookupController}, \texttt{LookupViews}. \\
+FR-42, FR-43 & \texttt{AuditLogObserver}, \texttt{DashboardCounters}. \\ \bottomrule
+\end{tabularx}
+
+\end{document}

@@ -2,6 +2,8 @@
 
 **Course:** CSE336 Design Patterns - Phase 1
 
+**Team:** 23P0279 Ibrahim Ahmed Mohamed Aly; 23P0314 Omar Ahmed Shabaan; 23P0286 Marwan Haitham
+
 **Organisation (fictitious):** Nour Community Foundation, Cairo
 
 > **Honesty note - read first.** Section 2 is taken from the assignment brief. Sections 3 and 4

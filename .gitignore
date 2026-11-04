@@ -6,3 +6,10 @@ __pycache__/
 
 # private study material, not part of the submission
 docs/Study-Guide.*
+
+# LaTeX build files
+docs/latex/*.aux
+docs/latex/*.log
+docs/latex/*.toc
+docs/latex/*.lof
+docs/latex/*.out
