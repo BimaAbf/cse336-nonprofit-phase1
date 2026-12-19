@@ -1,7 +1,5 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -10,9 +8,11 @@ import nonprofit.controller.Request;
 import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.VolunteerAssignment;
-import nonprofit.patterns.state.EventState;
-import nonprofit.patterns.strategy.MatchingStrategy;
-import nonprofit.patterns.strategy.VolunteerMatcher;
+import nonprofit.patterns.state.interfaces.EventState;
+import nonprofit.patterns.strategy.classes.VolunteerMatcher;
+import nonprofit.patterns.strategy.interfaces.MatchingStrategy;
+
+import static nonprofit.view.Html.esc;
 
 /** One event: details, registration and attendance, assigned volunteers and matching suggestions. */
 public final class EventView {

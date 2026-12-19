@@ -6,8 +6,8 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.singleton.classes.Configuration;
 
 /** Singleton: one Configuration and one EventBus, also when many threads ask at the same time. */
 public class SingletonTest extends AppTestCase {

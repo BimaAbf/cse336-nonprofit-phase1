@@ -9,7 +9,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import nonprofit.core.Money;
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.singleton.classes.Configuration;
 
 /** Small helpers shared by the views. Every piece of user data goes through esc(). */
 public final class Html {

@@ -6,13 +6,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Editable;
 import nonprofit.model.Entity;
 import nonprofit.model.LookupItem;
 import nonprofit.model.spec.EntitySpec;
 import nonprofit.model.spec.EntitySpecs;
 import nonprofit.model.spec.FieldSpec;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 import nonprofit.view.CrudViews;
 
 /**

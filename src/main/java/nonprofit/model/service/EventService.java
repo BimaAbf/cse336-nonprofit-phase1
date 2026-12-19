@@ -11,9 +11,9 @@ import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
-import nonprofit.patterns.state.EventStates;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
+import nonprofit.patterns.state.classes.EventStates;
 
 /**
  * Event Management: lifecycle (State pattern, see Event), registration, ticketing, attendance.

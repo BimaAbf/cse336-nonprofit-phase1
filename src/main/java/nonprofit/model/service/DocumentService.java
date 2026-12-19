@@ -1,11 +1,11 @@
 package nonprofit.model.service;
 
-import nonprofit.patterns.template.AttendanceReportDocument;
-import nonprofit.patterns.template.DocumentTemplate;
-import nonprofit.patterns.template.DonationReceiptDocument;
-import nonprofit.patterns.template.PrintedDocument;
-import nonprofit.patterns.template.TaxStatementDocument;
-import nonprofit.patterns.template.VolunteerCertificateDocument;
+import nonprofit.patterns.template.classes.AttendanceReportDocument;
+import nonprofit.patterns.template.classes.DonationReceiptDocument;
+import nonprofit.patterns.template.classes.PrintedDocument;
+import nonprofit.patterns.template.classes.TaxStatementDocument;
+import nonprofit.patterns.template.classes.VolunteerCertificateDocument;
+import nonprofit.patterns.template.interfaces.DocumentTemplate;
 
 /**
  * Printable documents (receipts, tax statements, volunteer certificates, attendance reports).

@@ -16,8 +16,8 @@ import nonprofit.model.Distribution;
 import nonprofit.model.Fields;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
 
 /** Beneficiary Management: distribution of resources and a simple impact summary. */
 public class BeneficiaryService {

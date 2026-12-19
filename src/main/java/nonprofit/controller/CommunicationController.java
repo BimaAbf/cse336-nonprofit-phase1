@@ -1,6 +1,6 @@
 package nonprofit.controller;
 
-import nonprofit.patterns.facade.NonProfitFacade;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 import nonprofit.view.CommunicationView;
 
 /** Communication Module controller: send to a group and see the log. */

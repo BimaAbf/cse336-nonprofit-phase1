@@ -1,7 +1,7 @@
 package nonprofit.controller;
 
-import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Event;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 import nonprofit.view.DocumentView;
 import nonprofit.view.EventView;
 

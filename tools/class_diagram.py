@@ -103,7 +103,9 @@ def boxes():
 
         Box("KEY", "How to read this diagram", 40, 1110, kind="note", attrs=[
             "Each frame is one package; every pattern has its own",
-            "package under nonprofit.patterns (mvc = controller + view).",
+            "package under nonprofit.patterns (mvc = controller + view),",
+            "split into interfaces/ (interfaces + abstract classes)",
+            "and classes/ (concrete classes).",
             "",
             "solid line, open arrow     association (has a field)",
             "dashed line, open arrow    dependency (creates / calls)",

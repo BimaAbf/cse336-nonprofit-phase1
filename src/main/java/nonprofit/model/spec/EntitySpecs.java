@@ -1,15 +1,5 @@
 package nonprofit.model.spec;
 
-import static nonprofit.model.spec.FieldSpec.Kind.CHECKBOX;
-import static nonprofit.model.spec.FieldSpec.Kind.DATETIME;
-import static nonprofit.model.spec.FieldSpec.Kind.DAYS;
-import static nonprofit.model.spec.FieldSpec.Kind.EMAIL;
-import static nonprofit.model.spec.FieldSpec.Kind.MONEY;
-import static nonprofit.model.spec.FieldSpec.Kind.MULTI;
-import static nonprofit.model.spec.FieldSpec.Kind.NUMBER;
-import static nonprofit.model.spec.FieldSpec.Kind.SELECT;
-import static nonprofit.model.spec.FieldSpec.Kind.TEXTAREA;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +10,17 @@ import nonprofit.model.Donor;
 import nonprofit.model.Event;
 import nonprofit.model.Volunteer;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.state.EventStates;
+import nonprofit.patterns.state.classes.EventStates;
+
+import static nonprofit.model.spec.FieldSpec.Kind.CHECKBOX;
+import static nonprofit.model.spec.FieldSpec.Kind.DATETIME;
+import static nonprofit.model.spec.FieldSpec.Kind.DAYS;
+import static nonprofit.model.spec.FieldSpec.Kind.EMAIL;
+import static nonprofit.model.spec.FieldSpec.Kind.MONEY;
+import static nonprofit.model.spec.FieldSpec.Kind.MULTI;
+import static nonprofit.model.spec.FieldSpec.Kind.NUMBER;
+import static nonprofit.model.spec.FieldSpec.Kind.SELECT;
+import static nonprofit.model.spec.FieldSpec.Kind.TEXTAREA;
 
 /** Form and list descriptions of the four entities edited through the generic CRUD pages. */
 public final class EntitySpecs {

@@ -6,11 +6,11 @@ import java.util.Set;
 
 import nonprofit.model.Message;
 import nonprofit.model.Recipient;
-import nonprofit.patterns.decorator.BrandingDecorator;
-import nonprofit.patterns.decorator.RenderedMessage;
-import nonprofit.patterns.decorator.SignatureDecorator;
-import nonprofit.patterns.decorator.TextMessage;
-import nonprofit.patterns.decorator.UnsubscribeFooterDecorator;
+import nonprofit.patterns.decorator.classes.BrandingDecorator;
+import nonprofit.patterns.decorator.classes.RenderedMessage;
+import nonprofit.patterns.decorator.classes.SignatureDecorator;
+import nonprofit.patterns.decorator.classes.TextMessage;
+import nonprofit.patterns.decorator.classes.UnsubscribeFooterDecorator;
 
 /** Decorator: message extras are stacked at run time; each wrapper adds one responsibility. */
 public class DecoratorTest extends AppTestCase {

@@ -12,8 +12,8 @@ import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.Repository;
 import nonprofit.model.spec.EntitySpec;
 import nonprofit.model.spec.EntitySpecs;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
 
 /**
  * Create / update / delete behind the generic CRUD pages. Every change is published as a

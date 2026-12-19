@@ -1,13 +1,13 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import java.util.List;
 
 import nonprofit.controller.Request;
 import nonprofit.model.Permission;
 import nonprofit.model.User;
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.singleton.classes.Configuration;
+
+import static nonprofit.view.Html.esc;
 
 /** The page frame shared by all admin pages: sidebar menu, flash message, content. */
 public final class Layout {

@@ -1,12 +1,12 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
-import nonprofit.patterns.template.PrintedDocument;
-import nonprofit.patterns.template.PrintedDocument.Column;
+import nonprofit.patterns.template.classes.PrintedDocument.Column;
+import nonprofit.patterns.template.classes.PrintedDocument;
+
+import static nonprofit.view.Html.esc;
 
 /**
  * Prints any PrintedDocument. Because every document is produced by the same template method,

@@ -10,8 +10,8 @@ import nonprofit.core.ValidationException;
 import nonprofit.model.Role;
 import nonprofit.model.User;
 import nonprofit.model.repository.DataStore;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
 
 /** User accounts: sign-in check, creation, roles, activation and password resets. */
 public class UserService {

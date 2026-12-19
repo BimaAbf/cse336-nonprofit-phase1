@@ -5,7 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.singleton.classes.Configuration;
 
 /**
  * Command-line launcher: the only class that writes to the console (App and the other classes

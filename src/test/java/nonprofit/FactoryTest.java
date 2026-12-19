@@ -12,18 +12,18 @@ import nonprofit.model.LookupItem;
 import nonprofit.model.Message;
 import nonprofit.model.Recipient;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.factory.Channel;
-import nonprofit.patterns.factory.ChannelFactory;
-import nonprofit.patterns.factory.EmailChannel;
-import nonprofit.patterns.factory.SmsChannel;
-import nonprofit.patterns.factory.WhatsAppChannel;
-import nonprofit.patterns.factory.ChequeDonationMethod;
-import nonprofit.patterns.factory.DonationMethodFactory;
-import nonprofit.patterns.factory.InKindDonationMethod;
-import nonprofit.patterns.factory.OfflineDonationMethod;
-import nonprofit.patterns.factory.OnlineDonationMethod;
-import nonprofit.patterns.adapter.PaymentGateways;
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.adapter.classes.PaymentGateways;
+import nonprofit.patterns.factory.classes.ChannelFactory;
+import nonprofit.patterns.factory.classes.ChequeDonationMethod;
+import nonprofit.patterns.factory.classes.DonationMethodFactory;
+import nonprofit.patterns.factory.classes.EmailChannel;
+import nonprofit.patterns.factory.classes.InKindDonationMethod;
+import nonprofit.patterns.factory.classes.OfflineDonationMethod;
+import nonprofit.patterns.factory.classes.OnlineDonationMethod;
+import nonprofit.patterns.factory.classes.SmsChannel;
+import nonprofit.patterns.factory.classes.WhatsAppChannel;
+import nonprofit.patterns.factory.interfaces.Channel;
+import nonprofit.patterns.singleton.classes.Configuration;
 
 /** Factory: objects are created from configuration keys, never by naming concrete classes. */
 public class FactoryTest extends AppTestCase {

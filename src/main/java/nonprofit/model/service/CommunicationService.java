@@ -11,11 +11,11 @@ import nonprofit.model.Message;
 import nonprofit.model.Recipient;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.decorator.RenderedMessage;
-import nonprofit.patterns.decorator.TextMessage;
-import nonprofit.patterns.factory.Channel;
-import nonprofit.patterns.factory.ChannelFactory;
-import nonprofit.patterns.strategy.CommunicationStrategy;
+import nonprofit.patterns.decorator.classes.RenderedMessage;
+import nonprofit.patterns.decorator.classes.TextMessage;
+import nonprofit.patterns.factory.classes.ChannelFactory;
+import nonprofit.patterns.factory.interfaces.Channel;
+import nonprofit.patterns.strategy.interfaces.CommunicationStrategy;
 
 /**
  * Communication Module. This class is the Context of the communication Strategy: it asks the

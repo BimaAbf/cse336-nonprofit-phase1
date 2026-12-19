@@ -1,7 +1,7 @@
 package nonprofit;
 
 import nonprofit.core.DomainException;
-import nonprofit.patterns.facade.NonProfitFacade;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 
 /** Admin pages: audit log, system (payment gateway switch) and who may open them. */
 public class AdminPagesTest extends WebTestCase {

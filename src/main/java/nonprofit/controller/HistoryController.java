@@ -1,6 +1,6 @@
 package nonprofit.controller;
 
-import nonprofit.patterns.facade.NonProfitFacade;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 import nonprofit.view.HistoryView;
 
 /** Admin page: the action history (Command pattern), and the Undo action. */

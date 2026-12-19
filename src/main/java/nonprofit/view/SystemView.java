@@ -1,13 +1,13 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import nonprofit.controller.Request;
-import nonprofit.patterns.facade.NonProfitFacade.SystemOverview;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade.SystemOverview;
+
+import static nonprofit.view.Html.esc;
 
 /** Admin page: settings, data file, table sizes, factory mappings, payment gateway and patterns. */
 public final class SystemView {

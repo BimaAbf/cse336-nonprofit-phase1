@@ -1,11 +1,11 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import java.util.List;
 
 import nonprofit.controller.Request;
-import nonprofit.patterns.command.CommandInvoker.HistoryEntry;
+import nonprofit.patterns.command.classes.CommandInvoker.HistoryEntry;
+
+import static nonprofit.view.Html.esc;
 
 /** The action history: every Command the invoker ran since the application started. */
 public final class HistoryView {

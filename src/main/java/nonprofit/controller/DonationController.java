@@ -4,10 +4,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 import nonprofit.core.Money;
-import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Donation;
 import nonprofit.model.Fields;
 import nonprofit.model.repository.LookupTable;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 import nonprofit.view.DocumentView;
 import nonprofit.view.DonationViews;
 

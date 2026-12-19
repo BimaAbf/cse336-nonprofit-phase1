@@ -1,7 +1,5 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -10,8 +8,10 @@ import nonprofit.controller.Request;
 import nonprofit.model.Donation;
 import nonprofit.model.Donor;
 import nonprofit.model.LookupItem;
-import nonprofit.patterns.singleton.Configuration;
-import nonprofit.patterns.strategy.Deduction;
+import nonprofit.patterns.singleton.classes.Configuration;
+import nonprofit.patterns.strategy.classes.Deduction;
+
+import static nonprofit.view.Html.esc;
 
 /** Donation pages: list, record form and donor page (printed documents: see DocumentView). */
 public final class DonationViews {

@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 
 import junit.framework.TestCase;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.singleton.classes.Configuration;
 
 /** Every test gets a fresh application with its own temporary data folder and sample data. */
 public abstract class AppTestCase extends TestCase {

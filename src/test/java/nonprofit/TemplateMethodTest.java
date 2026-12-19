@@ -8,8 +8,8 @@ import nonprofit.core.DomainException;
 import nonprofit.model.Donation;
 import nonprofit.model.Volunteer;
 import nonprofit.model.VolunteerAssignment;
-import nonprofit.patterns.template.DocumentTemplate;
-import nonprofit.patterns.template.PrintedDocument;
+import nonprofit.patterns.template.classes.PrintedDocument;
+import nonprofit.patterns.template.interfaces.DocumentTemplate;
 
 /**
  * Template Method: DocumentTemplate.generate() fixes the steps; four subclasses fill them.

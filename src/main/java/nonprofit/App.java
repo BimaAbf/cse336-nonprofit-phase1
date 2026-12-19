@@ -1,10 +1,9 @@
 package nonprofit;
 
+import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
-
-import com.sun.net.httpserver.HttpServer;
 
 import nonprofit.controller.AdminController;
 import nonprofit.controller.AuthController;
@@ -21,8 +20,6 @@ import nonprofit.controller.LookupController;
 import nonprofit.controller.Router;
 import nonprofit.controller.UsersController;
 import nonprofit.controller.VolunteerController;
-import nonprofit.patterns.facade.NonProfitFacade;
-import nonprofit.patterns.facade.NonProfitFacadeImpl;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.service.BeneficiaryService;
 import nonprofit.model.service.CommunicationService;
@@ -33,17 +30,19 @@ import nonprofit.model.service.EventService;
 import nonprofit.model.service.LookupService;
 import nonprofit.model.service.Outbox;
 import nonprofit.model.service.RecordService;
+import nonprofit.model.service.SessionManager;
 import nonprofit.model.service.UserService;
 import nonprofit.model.service.VolunteerService;
-import nonprofit.patterns.command.CommandInvoker;
-import nonprofit.patterns.factory.ChannelFactory;
-import nonprofit.patterns.factory.DonationMethodFactory;
-import nonprofit.patterns.observer.DashboardCounters;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.ObserverWiring;
-import nonprofit.patterns.proxy.SecuredFacadeProxy;
-import nonprofit.patterns.strategy.CommunicationStrategies;
-import nonprofit.model.service.SessionManager;
+import nonprofit.patterns.command.classes.CommandInvoker;
+import nonprofit.patterns.facade.classes.NonProfitFacadeImpl;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
+import nonprofit.patterns.factory.classes.ChannelFactory;
+import nonprofit.patterns.factory.classes.DonationMethodFactory;
+import nonprofit.patterns.observer.classes.DashboardCounters;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.ObserverWiring;
+import nonprofit.patterns.proxy.classes.SecuredFacadeProxy;
+import nonprofit.patterns.strategy.classes.CommunicationStrategies;
 
 /**
  * Composition root and entry point. This is the one place where objects are created and

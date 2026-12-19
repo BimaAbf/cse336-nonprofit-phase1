@@ -8,8 +8,8 @@ import nonprofit.core.ValidationException;
 import nonprofit.model.LookupItem;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
 
 /** CRUD for the look-up tables managed from the admin pages. */
 public class LookupService {

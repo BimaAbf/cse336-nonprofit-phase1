@@ -1,9 +1,9 @@
 package nonprofit.view;
 
-import static nonprofit.view.Html.esc;
-
 import nonprofit.controller.Request;
-import nonprofit.patterns.singleton.Configuration;
+import nonprofit.patterns.singleton.classes.Configuration;
+
+import static nonprofit.view.Html.esc;
 
 /** The sign-in page (no menu: nobody is signed in yet). */
 public final class LoginView {

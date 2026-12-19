@@ -12,11 +12,11 @@ import nonprofit.model.Event;
 import nonprofit.model.Volunteer;
 import nonprofit.model.VolunteerAssignment;
 import nonprofit.model.repository.DataStore;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
-import nonprofit.patterns.state.EventStates;
-import nonprofit.patterns.strategy.MatchingStrategy;
-import nonprofit.patterns.strategy.VolunteerMatcher;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
+import nonprofit.patterns.state.classes.EventStates;
+import nonprofit.patterns.strategy.classes.VolunteerMatcher;
+import nonprofit.patterns.strategy.interfaces.MatchingStrategy;
 
 /** Volunteer Management: matching (Strategy), assignment and hours. */
 public class VolunteerService {

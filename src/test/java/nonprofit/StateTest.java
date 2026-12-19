@@ -3,11 +3,11 @@ package nonprofit;
 import nonprofit.core.DomainException;
 import nonprofit.model.Event;
 import nonprofit.model.VolunteerAssignment;
-import nonprofit.patterns.state.CancelledState;
-import nonprofit.patterns.state.CompletedState;
-import nonprofit.patterns.state.EventStates;
-import nonprofit.patterns.state.OpenState;
-import nonprofit.patterns.state.PlannedState;
+import nonprofit.patterns.state.classes.CancelledState;
+import nonprofit.patterns.state.classes.CompletedState;
+import nonprofit.patterns.state.classes.EventStates;
+import nonprofit.patterns.state.classes.OpenState;
+import nonprofit.patterns.state.classes.PlannedState;
 
 /**
  * State: the event lifecycle. Sample events: 1-2 Open, 3-4 Planned, 5 Completed, 6 Cancelled.

@@ -13,13 +13,13 @@ import nonprofit.model.Donor;
 import nonprofit.model.LookupItem;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.factory.DonationMethod;
-import nonprofit.patterns.factory.DonationMethodFactory;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
-import nonprofit.patterns.singleton.Configuration;
-import nonprofit.patterns.strategy.Deduction;
-import nonprofit.patterns.strategy.TaxDeductionStrategy;
+import nonprofit.patterns.factory.classes.DonationMethodFactory;
+import nonprofit.patterns.factory.interfaces.DonationMethod;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
+import nonprofit.patterns.singleton.classes.Configuration;
+import nonprofit.patterns.strategy.classes.Deduction;
+import nonprofit.patterns.strategy.interfaces.TaxDeductionStrategy;
 
 /**
  * Donation Management. Uses the Factory (DonationMethodFactory) to process a gift, the tax

@@ -1,7 +1,7 @@
 package nonprofit.controller;
 
-import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Role;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 import nonprofit.view.UsersView;
 
 /** Admin page: user accounts and their roles (only Admin accounts get past the Proxy). */

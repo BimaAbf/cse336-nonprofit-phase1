@@ -5,11 +5,11 @@ import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 
 import nonprofit.core.ValidationException;
-import nonprofit.patterns.facade.NonProfitFacade;
-import nonprofit.patterns.facade.NonProfitFacadeImpl;
 import nonprofit.model.Donation;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.model.spec.EntitySpecs;
+import nonprofit.patterns.facade.classes.NonProfitFacadeImpl;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
 
 /**
  * Facade: one interface hides the services, data store and command invoker from the controllers.

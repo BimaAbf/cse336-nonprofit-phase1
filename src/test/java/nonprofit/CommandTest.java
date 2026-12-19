@@ -6,14 +6,14 @@ import java.util.List;
 import nonprofit.core.DomainException;
 import nonprofit.model.Donation;
 import nonprofit.model.EventRegistration;
-import nonprofit.patterns.command.AssignVolunteerCommand;
-import nonprofit.patterns.command.ChangeEventStateCommand;
-import nonprofit.patterns.command.Command;
-import nonprofit.patterns.command.CommandInvoker;
-import nonprofit.patterns.command.DeleteDonationCommand;
-import nonprofit.patterns.command.MacroCommand;
-import nonprofit.patterns.command.RegisterAttendeeCommand;
-import nonprofit.patterns.command.SetAttendanceCommand;
+import nonprofit.patterns.command.classes.AssignVolunteerCommand;
+import nonprofit.patterns.command.classes.ChangeEventStateCommand;
+import nonprofit.patterns.command.classes.CommandInvoker;
+import nonprofit.patterns.command.classes.DeleteDonationCommand;
+import nonprofit.patterns.command.classes.MacroCommand;
+import nonprofit.patterns.command.classes.RegisterAttendeeCommand;
+import nonprofit.patterns.command.classes.SetAttendanceCommand;
+import nonprofit.patterns.command.interfaces.Command;
 
 /**
  * Command: actions are objects with execute()/undo(), run and undone by the CommandInvoker.

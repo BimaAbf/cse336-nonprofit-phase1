@@ -7,7 +7,8 @@ donors and donations, volunteers, events, beneficiaries and messages.
 
 The system is written in plain Java 17 with no framework. It uses the JDK's built-in HTTP server,
 and the data is kept in one file. It uses twelve design patterns. Each pattern has its own package
-under `nonprofit.patterns`, so every pattern is easy to find. All 102 JUnit tests pass
+under `nonprofit.patterns`, so every pattern is easy to find. Inside each pattern package,
+`interfaces` holds the interfaces and abstract classes, and `classes` holds the concrete classes. All 102 JUnit tests pass
 (`test.cmd`).
 
 | # | Pattern | Package | Test class |

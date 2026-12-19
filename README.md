@@ -6,7 +6,8 @@ A local admin web application for a fictitious non-profit, the **Nour Community 
 (Cairo). It covers donors and donations, volunteers, events, beneficiaries and messages.
 
 It uses twelve design patterns, and each one has its own package under
-`src/main/java/nonprofit/patterns/`:
+`src/main/java/nonprofit/patterns/`. Inside each pattern package, `interfaces/` holds the
+interfaces and abstract classes and `classes/` holds the concrete classes:
 
 | Pattern | Package | Used for |
 |---|---|---|
@@ -106,19 +107,30 @@ src/main/java/nonprofit/
                              UserService, SessionManager, PasswordHasher, ...
   view/                      MVC View: classes that turn data into HTML
   controller/                MVC Controller: FrontController, Router, one controller per area
-  patterns/
-    singleton/               Configuration
-    factory/                 DonationMethodFactory + 5 donation methods,
+  patterns/                  one folder per pattern; inside it, interfaces/ holds the
+                             interfaces and abstract classes, classes/ the concrete classes
+    singleton/classes        Configuration
+    factory/interfaces       DonationMethod, Channel (abstract products)
+    factory/classes          DonationMethodFactory + 5 donation methods,
                              ChannelFactory + Email/Sms/WhatsApp channels
-    strategy/                tax rules, volunteer matching, communication per audience
-    observer/                EventBus, Observer, Events, the observers, ObserverWiring
-    decorator/               Message, TextMessage, MessageDecorator + 3 decorators
-    state/                   EventState + Planned/Open/Completed/Cancelled
-    template/                DocumentTemplate + 4 documents
-    adapter/                 PaymentGateway, NilePay and PyramidCard adapters + simulated SDKs
-    command/                 Command, 5 commands, MacroCommand, CommandInvoker
-    facade/                  NonProfitFacade + NonProfitFacadeImpl
-    proxy/                   SecuredFacadeProxy
+    strategy/interfaces      TaxDeductionStrategy, MatchingStrategy, CommunicationStrategy
+    strategy/classes         3 tax rules, 3 matching rules + VolunteerMatcher, 4 audiences
+    observer/interfaces      Observer, DomainEvent
+    observer/classes         EventBus, Events, AuditLogObserver, DashboardCounters, notifiers,
+                             ObserverWiring
+    decorator/interfaces     Message, MessageDecorator (abstract)
+    decorator/classes        TextMessage, Branding/Signature/UnsubscribeFooter decorators
+    state/interfaces         EventState
+    state/classes            Planned/Open/Completed/CancelledState, EventStates
+    template/interfaces      DocumentTemplate (abstract, holds the template method)
+    template/classes         4 documents, PrintedDocument
+    adapter/interfaces       PaymentGateway
+    adapter/classes          NilePay and PyramidCard adapters + simulated SDKs, PaymentGateways
+    command/interfaces       Command
+    command/classes          5 commands, MacroCommand, CommandInvoker
+    facade/interfaces        NonProfitFacade
+    facade/classes           NonProfitFacadeImpl
+    proxy/classes            SecuredFacadeProxy
 src/test/java/nonprofit/     JUnit tests: one class per pattern + MVC smoke + look-up CRUD + admin
 web/admin.css                stylesheet of the admin pages
 lib/junit-3.8.1.jar          test library

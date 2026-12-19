@@ -12,7 +12,7 @@ import nonprofit.model.Donation;
 import nonprofit.model.Event;
 import nonprofit.model.VolunteerAssignment;
 import nonprofit.model.repository.DataStore;
-import nonprofit.patterns.observer.DashboardCounters;
+import nonprofit.patterns.observer.classes.DashboardCounters;
 
 /** Figures for the dashboard: totals from the data plus the live Observer counters. */
 public class DashboardService {

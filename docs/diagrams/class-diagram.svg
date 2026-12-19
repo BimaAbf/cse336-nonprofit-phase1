@@ -312,22 +312,24 @@
 <line x1="1900" y1="1409" x2="2072.0" y2="1409" stroke="#2d3a45"/>
 <line x1="1900" y1="1417" x2="2072.0" y2="1417" stroke="#2d3a45"/>
 <text x="1910" y="1433">+ process(donation)</text>
-<rect x="40" y="1110" width="460.6" height="260" fill="#fffbea" stroke="#2d3a45" stroke-width="1.4" rx="4" stroke-dasharray="5,3"/>
+<rect x="40" y="1110" width="460.6" height="294" fill="#fffbea" stroke="#2d3a45" stroke-width="1.4" rx="4" stroke-dasharray="5,3"/>
 <text x="270.3" y="1128" text-anchor="middle" font-weight="bold">How to read this diagram</text>
 <line x1="40" y1="1139" x2="500.6" y2="1139" stroke="#2d3a45"/>
 <text x="50" y="1155">Each frame is one package; every pattern has its own</text>
-<text x="50" y="1172">package under nonprofit.patterns (mvc = controller + view).</text>
-<text x="50" y="1189"></text>
-<text x="50" y="1206">solid line, open arrow     association (has a field)</text>
-<text x="50" y="1223">dashed line, open arrow    dependency (creates / calls)</text>
-<text x="50" y="1240">solid line, triangle       extends a class</text>
-<text x="50" y="1257">dashed line, triangle      implements an interface</text>
-<text x="50" y="1274">hollow diamond             aggregation (uses many methods)</text>
-<text x="50" y="1291"></text>
-<text x="50" y="1308">A request: FrontController -&gt; Router -&gt; controller -&gt;</text>
-<text x="50" y="1325">SecuredFacadeProxy (checks the role) -&gt; NonProfitFacadeImpl</text>
-<text x="50" y="1342">-&gt; services / commands -&gt; pattern classes.</text>
-<text x="50" y="1359">EventBus is also a Singleton (getInstance()).</text>
+<text x="50" y="1172">package under nonprofit.patterns (mvc = controller + view),</text>
+<text x="50" y="1189">split into interfaces/ (interfaces + abstract classes)</text>
+<text x="50" y="1206">and classes/ (concrete classes).</text>
+<text x="50" y="1223"></text>
+<text x="50" y="1240">solid line, open arrow     association (has a field)</text>
+<text x="50" y="1257">dashed line, open arrow    dependency (creates / calls)</text>
+<text x="50" y="1274">solid line, triangle       extends a class</text>
+<text x="50" y="1291">dashed line, triangle      implements an interface</text>
+<text x="50" y="1308">hollow diamond             aggregation (uses many methods)</text>
+<text x="50" y="1325"></text>
+<text x="50" y="1342">A request: FrontController -&gt; Router -&gt; controller -&gt;</text>
+<text x="50" y="1359">SecuredFacadeProxy (checks the role) -&gt; NonProfitFacadeImpl</text>
+<text x="50" y="1376">-&gt; services / commands -&gt; pattern classes.</text>
+<text x="50" y="1393">EventBus is also a Singleton (getInstance()).</text>
 <rect x="107.7" y="176.0" width="62.5" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="139.0" y="188.0" text-anchor="middle" font-size="12" fill="#0a4f48">dispatch</text>
 <rect x="279.9" y="180.2" width="48.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="304.3" y="192.2" text-anchor="middle" font-size="12" fill="#0a4f48">routes</text>
 <rect x="402.7" y="176.0" width="48.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="427.1" y="188.0" text-anchor="middle" font-size="12" fill="#0a4f48">render</text>

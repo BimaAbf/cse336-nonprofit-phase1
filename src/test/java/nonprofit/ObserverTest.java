@@ -9,10 +9,10 @@ import nonprofit.model.Event;
 import nonprofit.model.Message;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.model.spec.EntitySpecs;
-import nonprofit.patterns.observer.DomainEvent;
-import nonprofit.patterns.observer.EventBus;
-import nonprofit.patterns.observer.Events;
-import nonprofit.patterns.observer.Observer;
+import nonprofit.patterns.observer.classes.EventBus;
+import nonprofit.patterns.observer.classes.Events;
+import nonprofit.patterns.observer.interfaces.DomainEvent;
+import nonprofit.patterns.observer.interfaces.Observer;
 
 /** Observer: the EventBus notifies subscribed observers; services publish, observers react. */
 public class ObserverTest extends AppTestCase {

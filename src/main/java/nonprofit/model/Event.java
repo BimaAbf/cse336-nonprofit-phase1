@@ -10,8 +10,8 @@ import java.util.Locale;
 
 import nonprofit.core.DomainException;
 import nonprofit.core.Money;
-import nonprofit.patterns.state.EventState;
-import nonprofit.patterns.state.EventStates;
+import nonprofit.patterns.state.classes.EventStates;
+import nonprofit.patterns.state.interfaces.EventState;
 
 /**
  * A fundraiser, workshop or outreach activity.

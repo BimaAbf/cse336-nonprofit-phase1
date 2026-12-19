@@ -7,13 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import nonprofit.core.AccessDeniedException;
-import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Donation;
 import nonprofit.model.Role;
 import nonprofit.model.User;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.model.spec.EntitySpecs;
-import nonprofit.patterns.proxy.SecuredFacadeProxy;
+import nonprofit.patterns.facade.interfaces.NonProfitFacade;
+import nonprofit.patterns.proxy.classes.SecuredFacadeProxy;
 
 /**
  * Proxy: SecuredFacadeProxy has the same interface as the real facade and checks the signed-in
