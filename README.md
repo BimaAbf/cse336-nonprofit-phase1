@@ -25,7 +25,8 @@ interfaces and abstract classes and `classes/` holds the concrete classes:
 | **Proxy** | `patterns/proxy` | role checks in front of the façade |
 
 The report, with one section per pattern and one class diagram of the whole project, is
-[docs/Report.md](docs/Report.md) ([PDF](docs/Report.pdf)).
+[docs/Project-Report.pdf](docs/Project-Report.pdf) (Word file:
+[docs/Project-Report.docx](docs/Project-Report.docx); plain-text version: [docs/Report.md](docs/Report.md)).
 
 ## Stack
 
@@ -135,7 +136,8 @@ src/test/java/nonprofit/     JUnit tests: one class per pattern + MVC smoke + lo
 web/admin.css                stylesheet of the admin pages
 lib/junit-3.8.1.jar          test library
 docs/
-  Report.md, Report.pdf      the report: each pattern, roles -> classes, where to see it
+  Project-Report.pdf, .docx  the report: each pattern, roles -> classes, where to see it
+  Report.md                  plain-text version of the report
   diagrams/                  the class diagram (.puml + .svg + .png)
 tools/                       optional Python helpers for the docs only (not part of the app)
 data/                        created at run time: nonprofit.dat, outbox.txt
@@ -176,13 +178,12 @@ A Viewer does not see the menu entries they may not open, and a forbidden page r
 | `LookupCrudTest` | 6 | create/edit/deactivate/delete in all 6 tables, validation, in-use protection |
 | `AdminPagesTest` | 3 | audit log newest first, gateway switch, admin-only pages |
 
-## Regenerating the docs (optional, needs Python + Chrome)
+## Regenerating the class diagram (optional, needs Python + Chrome)
 
 ```bat
 cd tools
 python class_diagram.py           rem the class diagram -> docs\diagrams
-python report_pdf.py              rem docs\Report.md -> docs\Report.pdf
 ```
 
 PlantUML is not installed here, so `tools/uml.py` draws the SVG itself from the same description
-that produces the `.puml` file, and headless Chrome turns it into a PNG and the PDF.
+that produces the `.puml` file, and headless Chrome turns it into a PNG.
