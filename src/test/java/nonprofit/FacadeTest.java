@@ -3,7 +3,6 @@ package nonprofit;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
-import java.util.List;
 
 import nonprofit.core.ValidationException;
 import nonprofit.patterns.facade.NonProfitFacade;
@@ -66,11 +65,10 @@ public class FacadeTest extends WebTestCase {
         NonProfitFacade.Delivery delivery = facade().sendAnnouncement("donors", "Hello", "News", false);
         assertTrue(delivery.sent() > 0);
         assertTrue(delivery.attempted() >= delivery.sent());
-        assertEquals(2, facade().postOnSocialMedia(List.of("facebook", "x"), "Open day on Friday"));
     }
 
     public void testRecordsAndLookupsThroughTheFacade() {
-        int donors = facade().listRecords(EntitySpecs.byKey("donors"), "").size();
+        int donors = facade().listRecords(EntitySpecs.byKey("donors")).size();
         assertEquals(app.store.donors().count(), donors);
         assertEquals(app.lookups.options(LookupTable.PAYMENT_METHODS).size(),
                 facade().lookupOptions(LookupTable.PAYMENT_METHODS).size());

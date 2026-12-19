@@ -116,16 +116,6 @@ public class DonationService {
         return donation;
     }
 
-    /** Put a received gift back to Pledged (used to undo "mark received"). */
-    public Donation markPledged(long donationId) {
-        Donation donation = store.donations().get(donationId);
-        donation.setStatus("Pledged");
-        store.donations().update(donation);
-        bus.publish(new Events.RecordChanged("Donation", donationId, "set back to Pledged",
-                donation.getAmount().toPlainString()));
-        return donation;
-    }
-
     /** Put a deleted gift back with its old id (used to undo "delete"). */
     public void restore(Donation donation) {
         store.donations().restore(donation);

@@ -20,8 +20,8 @@ public final class BeneficiaryController {
         router.get("/beneficiaries/{id}", this::detail);
         router.post("/beneficiaries/{id}/distributions", r -> {
             facade(r).recordDistribution(r.id("id"), r.param("item"), r.param("quantity"), r.param("unit_value"));
-            return Response.redirectWithUndo("/beneficiaries/" + r.id("id"),
-                    "Distribution recorded; the beneficiary was notified.");
+            return Response.redirect("/beneficiaries/" + r.id("id"),
+                    "Distribution recorded; the beneficiary was notified.", "success");
         });
         router.get("/impact", r -> Response.html(BeneficiaryViews.impact(r, facade(r).impactByNeed())));
     }

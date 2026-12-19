@@ -1,6 +1,5 @@
 package nonprofit.controller;
 
-
 import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Event;
 import nonprofit.view.DocumentView;
@@ -45,11 +44,6 @@ public final class EventController {
             }
             return Response.redirectWithUndo("/events/" + id, marked + " attendee(s) marked present.");
         });
-        router.post("/events/{id}/remind", r -> {
-            NonProfitFacade.Delivery delivery = facade(r).sendEventReminder(r.id("id"));
-            return Response.redirect("/events/" + r.id("id"), "Reminders: " + delivery.sent() + " sent, "
-                    + (delivery.attempted() - delivery.sent()) + " skipped (no consent or invalid address).", "success");
-        });
         router.post("/events/{id}/assign", r -> {
             String strategy = r.param("strategy");
             facade(r).assignVolunteer(r.id("id"), Long.parseLong(r.param("volunteer_id")), strategy);
@@ -58,7 +52,7 @@ public final class EventController {
         });
         router.post("/assignments/{id}/hours", r -> {
             long eventId = facade(r).logHours(r.id("id"), r.param("hours"));
-            return Response.redirectWithUndo("/events/" + eventId, "Hours saved.");
+            return Response.redirect("/events/" + eventId, "Hours saved.", "success");
         });
     }
 

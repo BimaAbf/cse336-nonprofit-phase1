@@ -18,8 +18,7 @@ public final class AdminController {
     }
 
     public void register(Router router) {
-        router.get("/admin/audit", r -> Response.html(AuditView.render(r,
-                facade(r).auditLog(r.param("action"), r.param("q")), r.param("action"), r.param("q"))));
+        router.get("/admin/audit", r -> Response.html(AuditView.render(r, facade(r).auditLog())));
         router.get("/admin/system", r -> Response.html(SystemView.render(r, facade(r).systemOverview())));
         router.post("/admin/system/gateway", r -> {
             facade(r).choosePaymentGateway(r.param("gateway"));

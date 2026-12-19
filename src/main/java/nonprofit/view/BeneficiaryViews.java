@@ -43,8 +43,7 @@ public final class BeneficiaryViews {
                 esc(b.getPhone().isBlank() ? "-" : b.getPhone()), "ar".equals(b.getPreferredLanguage()) ? "Arabic" : "English",
                 b.isConsentSms() ? "Yes" : "No", b.getRegisteredAt(), esc(b.getNotes().isBlank() ? "-" : b.getNotes()), b.getId(),
                 Html.patternNote("Observer + Strategy + Decorator: <code>DistributionRecorded</code> triggers an SMS "
-                        + "chosen by <code>BeneficiaryCommunicationStrategy</code>, translated by "
-                        + "<code>ArabicTranslationDecorator</code>."), rows));
+                        + "chosen by <code>BeneficiaryCommunicationStrategy</code> and finished by decorators."), rows));
     }
 
     public static String impact(Request request, List<ImpactSummary> summaries) {

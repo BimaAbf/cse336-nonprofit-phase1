@@ -25,13 +25,12 @@ public final class DonationController {
     }
 
     public void register(Router router) {
-        router.get("/donations", r -> Response.html(DonationViews.list(r, facade(r).donations(r.param("q"), r.param("status")), names(r),
-                r.param("q"), r.param("status"))));
+        router.get("/donations", r -> Response.html(DonationViews.list(r, facade(r).donations(), names(r))));
         router.get("/donations/new", this::form);
         router.post("/donations/new", this::record);
         router.post("/donations/{id}/receive", r -> {
             facade(r).markDonationReceived(r.id("id"));
-            return Response.redirectWithUndo(back(r), "Donation marked as received; thank-you sent.");
+            return Response.redirect(back(r), "Donation marked as received; thank-you sent.", "success");
         });
         router.post("/donations/{id}/delete", r -> {
             facade(r).deleteDonation(r.id("id"));

@@ -5,19 +5,14 @@ import java.util.function.BiFunction;
 
 import nonprofit.core.DomainException;
 import nonprofit.model.service.Outbox;
-import nonprofit.patterns.adapter.FacebookPageAdapter;
-import nonprofit.patterns.adapter.XPostAdapter;
 import nonprofit.patterns.singleton.Configuration;
-import nonprofit.patterns.adapter.FacebookGraphClient;
-import nonprofit.patterns.adapter.XApiClient;
 
 /**
  * PATTERN: Factory | ROLE: Factory (creator) of Channel products
- * WHY: the communication service only knows channel codes ("email", "sms", "facebook") from the
+ * WHY: the communication service only knows channel codes ("email", "sms", "whatsapp") from the
  *      communication_channels look-up table. The factory turns a code into the right object using
  *      the mapping in config/settings.properties (factory.channel.*), so adding a channel is one
- *      class plus one configuration line. The social channels are Adapters (FacebookPageAdapter,
- *      XPostAdapter) around simulated vendor clients, which this factory creates once and shares.
+ *      class plus one configuration line.
  */
 public class ChannelFactory {
 
@@ -29,16 +24,10 @@ public class ChannelFactory {
         Configuration config = Configuration.getInstance();
         this.outbox = outbox;
         this.mapping = config.withPrefix("factory.channel.");
-        FacebookGraphClient facebook = new FacebookGraphClient();
-        XApiClient x = new XApiClient(config.get("social.x.bearer_token"));
-        String pageId = config.get("social.facebook.page_id");
-        String pageToken = config.get("social.facebook.access_token");
         this.products = Map.of(
                 "EmailChannel", EmailChannel::new,
                 "SmsChannel", SmsChannel::new,
-                "WhatsAppChannel", WhatsAppChannel::new,
-                "FacebookPageAdapter", (code, out) -> new FacebookPageAdapter(code, out, facebook, pageId, pageToken),
-                "XPostAdapter", (code, out) -> new XPostAdapter(code, out, x));
+                "WhatsAppChannel", WhatsAppChannel::new);
     }
 
     public boolean supports(String code) {

@@ -54,13 +54,6 @@ public class BeneficiaryService {
         return distribution;
     }
 
-    /** Remove a distribution (used to undo "record distribution"). */
-    public void deleteDistribution(long distributionId) {
-        Distribution distribution = store.distributions().get(distributionId);
-        store.distributions().delete(distributionId);
-        bus.publish(new Events.RecordChanged("Distribution", distributionId, "deleted", distribution.getItem()));
-    }
-
     public List<ImpactSummary> impactByNeed() {
         List<ImpactSummary> summaries = new ArrayList<>();
         List<Beneficiary> beneficiaries = store.beneficiaries().all();

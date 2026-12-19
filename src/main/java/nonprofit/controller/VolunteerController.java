@@ -1,6 +1,5 @@
 package nonprofit.controller;
 
-
 import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.view.DocumentView;
 import nonprofit.view.VolunteerView;

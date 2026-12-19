@@ -1,12 +1,9 @@
 package nonprofit.patterns.facade;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -17,7 +14,6 @@ import nonprofit.model.AuditEntry;
 import nonprofit.model.Beneficiary;
 import nonprofit.model.Donation;
 import nonprofit.model.Donor;
-import nonprofit.model.Editable;
 import nonprofit.model.Entity;
 import nonprofit.model.Event;
 import nonprofit.model.LookupItem;
@@ -48,12 +44,8 @@ import nonprofit.patterns.command.Command;
 import nonprofit.patterns.command.CommandInvoker;
 import nonprofit.patterns.command.CommandInvoker.HistoryEntry;
 import nonprofit.patterns.command.DeleteDonationCommand;
-import nonprofit.patterns.command.LogHoursCommand;
 import nonprofit.patterns.command.MacroCommand;
-import nonprofit.patterns.command.MarkDonationReceivedCommand;
-import nonprofit.patterns.command.RecordDistributionCommand;
 import nonprofit.patterns.command.RegisterAttendeeCommand;
-import nonprofit.patterns.command.SendEventReminderCommand;
 import nonprofit.patterns.command.SetAttendanceCommand;
 import nonprofit.patterns.observer.DashboardCounters;
 import nonprofit.patterns.observer.EventBus;
@@ -131,22 +123,8 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     // ---- Records ----
 
     @Override
-    public List<Entity> listRecords(EntitySpec spec, String search) {
-        String needle = normalise(search);
-        if (needle.isEmpty()) {
-            return records.list(spec);
-        }
-        return records.list(spec).stream().filter(record -> {
-            Editable editable = (Editable) record;
-            StringBuilder text = new StringBuilder(editable.label());
-            spec.fields().stream().filter(f -> f.lookup() == null)
-                    .forEach(f -> text.append(' ').append(editable.get(f.name())));
-            return normalise(text.toString()).contains(needle);
-        }).toList();
-    }
-
-    private static String normalise(String text) {
-        return text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+    public List<Entity> listRecords(EntitySpec spec) {
+        return records.list(spec);
     }
 
     @Override
@@ -199,14 +177,8 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     // ---- Donations ----
 
     @Override
-    public List<Donation> donations(String search, String status) {
-        String needle = normalise(search);
-        Map<Long, String> donorNames = donationNames().donors();
-        return donations.list().stream()
-                .filter(d -> status == null || status.isBlank() || d.getStatus().equalsIgnoreCase(status))
-                .filter(d -> needle.isEmpty() || normalise(donorNames.get(d.getDonorId()) + " " + d.getReference()
-                        + " " + d.getNotes() + " " + d.getInKindDescription()).contains(needle))
-                .toList();
+    public List<Donation> donations() {
+        return donations.list();
     }
 
     @Override
@@ -233,7 +205,7 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
 
     @Override
     public long markDonationReceived(long donationId) {
-        return commands.run(new MarkDonationReceivedCommand(donations, donationId)).donorId();
+        return donations.markReceived(donationId).getDonorId();
     }
 
     @Override
@@ -299,19 +271,13 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     }
 
     @Override
-    public Delivery sendEventReminder(long eventId) {
-        SendEventReminderCommand reminder = commands.run(new SendEventReminderCommand(communication, eventId));
-        return new Delivery(reminder.sent(), reminder.attempts());
-    }
-
-    @Override
     public void assignVolunteer(long eventId, long volunteerId, String matchingStrategy) {
         commands.run(new AssignVolunteerCommand(volunteers, eventId, volunteerId, matchingStrategy));
     }
 
     @Override
     public long logHours(long assignmentId, String hours) {
-        return commands.run(new LogHoursCommand(volunteers, assignmentId, hours)).eventId();
+        return volunteers.logHours(assignmentId, hours).getEventId();
     }
 
     @Override
@@ -345,7 +311,7 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
 
     @Override
     public void recordDistribution(long beneficiaryId, String item, String quantity, String unitValue) {
-        commands.run(new RecordDistributionCommand(beneficiaries, beneficiaryId, item, quantity, unitValue));
+        beneficiaries.recordDistribution(beneficiaryId, item, quantity, unitValue);
     }
 
     @Override
@@ -359,9 +325,7 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     public CommunicationOverview communicationOverview() {
         List<Message> recent = store.messages().all(Comparator.comparing(Message::getId).reversed())
                 .stream().limit(40).toList();
-        List<LookupItem> social = lookups.options(LookupTable.COMMUNICATION_CHANNELS).stream()
-                .filter(c -> "social".equals(c.getExtra())).toList();
-        return new CommunicationOverview(AUDIENCES, social, recent, outbox.tail(8));
+        return new CommunicationOverview(AUDIENCES, recent, outbox.tail(8));
     }
 
     @Override
@@ -383,14 +347,6 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
             }
         }
         return new Delivery(sent, attempted);
-    }
-
-    @Override
-    public int postOnSocialMedia(List<String> platforms, String text) {
-        if (text.isBlank() || platforms.isEmpty()) {
-            throw new ValidationException(List.of("Write the post and choose at least one platform."));
-        }
-        return communication.postSocial(platforms, text).size();
     }
 
     // ---- User accounts ----
@@ -423,36 +379,14 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     // ---- Administration ----
 
     @Override
-    public AuditPage auditLog(String action, String search) {
-        String needle = normalise(search);
-        List<AuditEntry> all = store.audit().all(Comparator.comparing(AuditEntry::getId).reversed());
-        List<String> actions = all.stream().map(AuditEntry::getAction).distinct().sorted().toList();
-        List<AuditEntry> matching = all.stream()
-                .filter(e -> action == null || action.isBlank() || e.getAction().equals(action))
-                .filter(e -> needle.isEmpty() || normalise(e.getDetails()).contains(needle))
-                .toList();
-        return new AuditPage(matching.stream().limit(300).toList(), matching.size(), actions);
+    public List<AuditEntry> auditLog() {
+        return store.audit().all(Comparator.comparing(AuditEntry::getId).reversed()).stream().limit(300).toList();
     }
 
     @Override
     public SystemOverview systemOverview() {
-        Configuration config = Configuration.getInstance();
-        Map<String, String> settings = new LinkedHashMap<>();
-        config.withPrefix("").forEach((key, value) -> {
-            if (!key.startsWith("factory.")) {
-                settings.put(key, key.matches(".*(token|key|secret|password).*") ? "(set, hidden)" : value);
-            }
-        });
-        long bytes;
-        try {
-            bytes = Files.exists(store.file()) ? Files.size(store.file()) : 0;
-        } catch (IOException e) {
-            bytes = -1;
-        }
-        return new SystemOverview(settings, store.file().toAbsolutePath().toString(), bytes, store.tableSizes(),
-                config.withPrefix("factory.donation."), config.withPrefix("factory.channel."),
-                donations.paymentGateways(), config.get("payment.gateway", "nilepay"), counters.counts(),
-                bus.failures(), System.getProperty("java.version"));
+        return new SystemOverview(store.tableSizes(), counters.counts(), donations.paymentGateways(),
+                Configuration.getInstance().get("payment.gateway", "nilepay"));
     }
 
     @Override

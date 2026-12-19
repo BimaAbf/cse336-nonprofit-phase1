@@ -16,13 +16,13 @@ import nonprofit.patterns.factory.Channel;
 import nonprofit.patterns.factory.ChannelFactory;
 import nonprofit.patterns.factory.EmailChannel;
 import nonprofit.patterns.factory.SmsChannel;
+import nonprofit.patterns.factory.WhatsAppChannel;
 import nonprofit.patterns.factory.ChequeDonationMethod;
 import nonprofit.patterns.factory.DonationMethodFactory;
 import nonprofit.patterns.factory.InKindDonationMethod;
 import nonprofit.patterns.factory.OfflineDonationMethod;
 import nonprofit.patterns.factory.OnlineDonationMethod;
 import nonprofit.patterns.adapter.PaymentGateways;
-import nonprofit.patterns.adapter.FacebookPageAdapter;
 import nonprofit.patterns.singleton.Configuration;
 
 /** Factory: objects are created from configuration keys, never by naming concrete classes. */
@@ -95,8 +95,7 @@ public class FactoryTest extends AppTestCase {
         ChannelFactory factory = new ChannelFactory(app.outbox);
         assertTrue(factory.create("email") instanceof EmailChannel);
         assertTrue(factory.create("sms") instanceof SmsChannel);
-        assertTrue(factory.create("facebook") instanceof FacebookPageAdapter);
-        assertEquals("x", factory.create("x").code());
+        assertTrue(factory.create("whatsapp") instanceof WhatsAppChannel);
         assertFalse(factory.supports("pigeon"));
         try {
             factory.create("pigeon");

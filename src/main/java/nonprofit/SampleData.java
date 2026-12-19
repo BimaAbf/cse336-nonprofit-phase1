@@ -106,8 +106,6 @@ public final class SampleData {
         lookup(LookupTable.COMMUNICATION_CHANNELS, "email", "Email", "بريد إلكتروني", "direct");
         lookup(LookupTable.COMMUNICATION_CHANNELS, "sms", "SMS", "رسائل SMS", "direct");
         lookup(LookupTable.COMMUNICATION_CHANNELS, "whatsapp", "WhatsApp", "واتساب", "direct");
-        lookup(LookupTable.COMMUNICATION_CHANNELS, "facebook", "Facebook page", "فيسبوك", "social");
-        lookup(LookupTable.COMMUNICATION_CHANNELS, "x", "X (Twitter)", "إكس", "social");
     }
 
     private void lookup(LookupTable table, String code, String name, String nameAr, String extra) {

@@ -6,12 +6,10 @@ import java.util.Set;
 
 import nonprofit.model.Message;
 import nonprofit.model.Recipient;
-import nonprofit.patterns.decorator.ArabicTranslationDecorator;
 import nonprofit.patterns.decorator.BrandingDecorator;
 import nonprofit.patterns.decorator.RenderedMessage;
 import nonprofit.patterns.decorator.SignatureDecorator;
 import nonprofit.patterns.decorator.TextMessage;
-import nonprofit.patterns.decorator.TrackingDecorator;
 import nonprofit.patterns.decorator.UnsubscribeFooterDecorator;
 
 /** Decorator: message extras are stacked at run time; each wrapper adds one responsibility. */
@@ -29,13 +27,14 @@ public class DecoratorTest extends AppTestCase {
     }
 
     public void testDecoratorsStackInTheOrderTheyWrap() {
-        RenderedMessage rendered = new TrackingDecorator(new SignatureDecorator(new BrandingDecorator(thankYou()), "Team"))
-                .render();
+        RenderedMessage rendered = new UnsubscribeFooterDecorator(
+                new SignatureDecorator(new BrandingDecorator(thankYou()), "Team")).render();
         assertTrue(rendered.subject().startsWith("[Nour Community Foundation]"));
         assertTrue("branding header first", rendered.body().startsWith("Nour Community Foundation"));
         assertTrue(rendered.body().contains("With gratitude,\nTeam"));
-        assertTrue("tracking link last", rendered.body().endsWith("/m/" + rendered.meta("tracking_id")));
-        assertEquals(List.of("BrandingDecorator", "SignatureDecorator", "TrackingDecorator"), rendered.decorators());
+        assertTrue("footer last", rendered.body().indexOf("reply STOP") > rendered.body().indexOf("Team"));
+        assertEquals(List.of("BrandingDecorator", "SignatureDecorator", "UnsubscribeFooterDecorator"),
+                rendered.decorators());
     }
 
     public void testADecoratorCanWrapAnyMessageIncludingAnotherDecorator() {
@@ -44,18 +43,6 @@ public class DecoratorTest extends AppTestCase {
         assertEquals("the wrapper forwards topic() to the wrapped message", "thank_you", twice.topic());
     }
 
-    public void testArabicDecoratorUsesTheReviewedTemplateForKnownTopics() {
-        RenderedMessage rendered = new ArabicTranslationDecorator(thankYou()).render();
-        assertTrue(rendered.body().startsWith("عزيزنا Mona"));
-        assertTrue("English kept below the Arabic", rendered.body().contains("Dear Mona"));
-        assertEquals("full", rendered.meta("translation"));
-    }
-
-    public void testArabicDecoratorMarksFreeTextAsPartial() {
-        RenderedMessage rendered = new ArabicTranslationDecorator(
-                new TextMessage("announcement", "News", "Free text", Map.of())).render();
-        assertEquals("partial", rendered.meta("translation"));
-    }
 
     public void testStrategiesChooseDifferentDecoratorStacks() {
         Recipient donor = new Recipient("donor", 1, "Mona", "mona@example.com", "", "en", Set.of("email"), "email");
@@ -66,10 +53,9 @@ public class DecoratorTest extends AppTestCase {
                 Map.of("name", "Hoda", "item", "Food box", "quantity", "1")).get(0);
 
         assertEquals("email", email.getChannel());
-        assertFalse("donor email is tracked", email.getTrackingId().isEmpty());
+        assertTrue("donor email is signed", email.getBody().contains("Donor Relations Team"));
         assertTrue("donor email is branded", email.getSubject().startsWith("[Nour Community Foundation]"));
         assertEquals("sms", sms.getChannel());
-        assertTrue("no tracking for beneficiaries (privacy)", sms.getTrackingId().isEmpty());
-        assertTrue("Arabic first", sms.getBody().startsWith("مرحباً Hoda"));
+        assertFalse("no branding for beneficiaries (privacy)", sms.getSubject().startsWith("[Nour"));
     }
 }

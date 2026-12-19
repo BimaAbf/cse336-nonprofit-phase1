@@ -7,7 +7,7 @@ import nonprofit.model.service.DonationService.Receipt;
 
 /**
  * PATTERN: Template Method | ROLE: ConcreteClass - the receipt for one received gift. The
- * deductible amount comes from the tax Strategy chosen by the donation type (Phase 1).
+ * deductible amount comes from the tax Strategy chosen by the donation type.
  */
 public class DonationReceiptDocument extends DocumentTemplate {
 

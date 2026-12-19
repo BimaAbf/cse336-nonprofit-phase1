@@ -1,11 +1,9 @@
 package nonprofit.controller;
 
-import java.util.List;
-
 import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.view.CommunicationView;
 
-/** Communication Module controller: send to a group, post on social media, see the log. */
+/** Communication Module controller: send to a group and see the log. */
 public final class CommunicationController {
 
     private final FacadeSource facades;
@@ -21,12 +19,11 @@ public final class CommunicationController {
     public void register(Router router) {
         router.get("/communication", this::index);
         router.post("/communication/send", this::send);
-        router.post("/communication/social", this::postSocial);
     }
 
     private Response index(Request request) {
         NonProfitFacade.CommunicationOverview c = facade(request).communicationOverview();
-        return Response.html(CommunicationView.render(request, c.audiences(), c.socialChannels(),
+        return Response.html(CommunicationView.render(request, c.audiences(),
                 c.recentMessages(), c.outboxTail()));
     }
 
@@ -36,11 +33,5 @@ public final class CommunicationController {
         return Response.redirect("/communication", delivery.sent() + " message(s) sent, "
                 + (delivery.attempted() - delivery.sent())
                 + " skipped (no consent, inactive channel or invalid address).", "success");
-    }
-
-    private Response postSocial(Request request) {
-        List<String> platforms = request.params("platforms");
-        int posted = facade(request).postOnSocialMedia(platforms, request.param("text").trim());
-        return Response.redirect("/communication", "Posted on " + posted + " platform(s).", "success");
     }
 }

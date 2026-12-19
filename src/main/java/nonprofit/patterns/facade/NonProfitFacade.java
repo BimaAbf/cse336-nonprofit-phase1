@@ -68,20 +68,12 @@ public interface NonProfitFacade {
     }
 
     /** Everything the communication page shows. */
-    record CommunicationOverview(Map<String, String> audiences, List<LookupItem> socialChannels,
-                                 List<Message> recentMessages, List<String> outboxTail) {
+    record CommunicationOverview(Map<String, String> audiences, List<Message> recentMessages, List<String> outboxTail) {
     }
 
-    /** One page of the audit log, and every action name for the filter. */
-    record AuditPage(List<AuditEntry> entries, int total, List<String> actions) {
-    }
-
-    /** What the System admin page shows. Values of secret-looking settings are masked. */
-    record SystemOverview(Map<String, String> settings, String dataFile, long dataFileBytes,
-                          Map<String, Integer> tableSizes, Map<String, String> donationFactory,
-                          Map<String, String> channelFactory, Map<String, String> paymentGateways,
-                          String currentGateway, Map<String, Integer> liveCounters,
-                          List<String> observerFailures, String javaVersion) {
+    /** What the System admin page shows. */
+    record SystemOverview(Map<String, Integer> tableSizes, Map<String, Integer> liveCounters,
+                          Map<String, String> paymentGateways, String currentGateway) {
     }
 
     /** How many messages went out and how many were tried. */
@@ -94,8 +86,7 @@ public interface NonProfitFacade {
 
     // ---- Records (generic CRUD of donors, volunteers, events, beneficiaries) ----
 
-    /** Records whose name or text fields contain the search text (all when it is blank). */
-    List<Entity> listRecords(EntitySpec spec, String search);
+    List<Entity> listRecords(EntitySpec spec);
 
     Entity getRecord(EntitySpec spec, long id);
 
@@ -121,8 +112,7 @@ public interface NonProfitFacade {
 
     // ---- Donations ----
 
-    /** Donations matching the search text (donor, reference, notes) and status (blank = any). */
-    List<Donation> donations(String search, String status);
+    List<Donation> donations();
 
     DonationNames donationNames();
 
@@ -158,8 +148,6 @@ public interface NonProfitFacade {
     /** Marks every registered attendee present as one undoable action; returns how many. */
     int checkInEveryone(long eventId);
 
-    Delivery sendEventReminder(long eventId);
-
     void assignVolunteer(long eventId, long volunteerId, String matchingStrategy);
 
     /** Returns the event's id. */
@@ -188,9 +176,6 @@ public interface NonProfitFacade {
     /** Send a message to a whole audience (keys from communicationOverview().audiences()). */
     Delivery sendAnnouncement(String audience, String subject, String body, boolean urgent);
 
-    /** Returns how many platforms the post went to. */
-    int postOnSocialMedia(List<String> platforms, String text);
-
     // ---- User accounts ----
 
     List<User> users();
@@ -205,8 +190,8 @@ public interface NonProfitFacade {
 
     // ---- Administration ----
 
-    /** Newest first, at most 300 lines; action and search may be blank. */
-    AuditPage auditLog(String action, String search);
+    /** Newest first, at most 300 lines. */
+    List<AuditEntry> auditLog();
 
     SystemOverview systemOverview();
 

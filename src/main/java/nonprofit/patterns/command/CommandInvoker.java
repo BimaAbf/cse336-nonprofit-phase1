@@ -12,13 +12,12 @@ import nonprofit.core.DomainException;
  * PATTERN: Command | ROLE: Invoker
  * Runs any Command, keeps the action history (newest first, in memory, last 100) and undoes the
  * most recent action that can still be undone. It never looks inside a command: it only calls
- * execute(), undo(), description() and isUndoable().
+ * execute(), undo() and description().
  */
 public class CommandInvoker {
 
     /** One line of the action history page. */
-    public record HistoryEntry(long id, String description, LocalDateTime executedAt, boolean undoable,
-                               String status) {
+    public record HistoryEntry(long id, String description, LocalDateTime executedAt, String status) {
     }
 
     private static final int LIMIT = 100;
@@ -37,7 +36,7 @@ public class CommandInvoker {
         }
 
         private boolean canUndo() {
-            return command.isUndoable() && "Done".equals(status);
+            return "Done".equals(status);
         }
     }
 
@@ -75,7 +74,6 @@ public class CommandInvoker {
     }
 
     public synchronized List<HistoryEntry> history() {
-        return history.stream().map(s -> new HistoryEntry(s.id, s.description, s.executedAt,
-                s.command.isUndoable(), s.status)).toList();
+        return history.stream().map(s -> new HistoryEntry(s.id, s.description, s.executedAt, s.status)).toList();
     }
 }

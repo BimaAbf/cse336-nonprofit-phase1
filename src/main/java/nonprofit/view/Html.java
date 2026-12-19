@@ -62,12 +62,6 @@ public final class Html {
     }
 
     /** A GET form with a search box (q), optional extra filter fields, and a clear link. */
-    public static String searchForm(String action, String search, String extraFields) {
-        return "<form method=\"get\" action=\"" + esc(action) + "\" class=\"inline-form search\">"
-                + "<input type=\"search\" name=\"q\" value=\"" + esc(search) + "\" placeholder=\"Search\" aria-label=\"Search\"> "
-                + extraFields + " <button class=\"secondary\">Filter</button> <a href=\"" + esc(action) + "\">Clear</a></form>";
-    }
-
     public static String patternNote(String html) {
         return "<p class=\"pattern-note\">" + html + "</p>";
     }

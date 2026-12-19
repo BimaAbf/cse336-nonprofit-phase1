@@ -50,7 +50,7 @@ public final class DataStore {
         final Repository<Message> messages = new Repository<>("Message");
         final Repository<AuditEntry> audit = new Repository<>("AuditEntry");
         final Map<LookupTable, Repository<LookupItem>> lookups = new EnumMap<>(LookupTable.class);
-        /** Added in Phase 2: null when an older data file is read, see the DataStore constructor. */
+        /** Null when an older data file without accounts is read; see the DataStore constructor. */
         Repository<User> users = new Repository<>("User");
 
         Tables() {

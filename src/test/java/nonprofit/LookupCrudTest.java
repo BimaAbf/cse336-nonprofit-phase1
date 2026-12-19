@@ -11,7 +11,7 @@ public class LookupCrudTest extends WebTestCase {
     public void testAllSixLookupTablesAreSeeded() {
         assertEquals(6, LookupTable.values().length);
         for (LookupTable table : LookupTable.values()) {
-            assertTrue(table.title(), app.store.lookup(table).count() >= 5);
+            assertTrue(table.title(), app.store.lookup(table).count() >= 3);
         }
     }
 

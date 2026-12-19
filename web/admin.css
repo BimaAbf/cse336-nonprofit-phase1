@@ -78,10 +78,10 @@ dl.facts dd { margin: 0; }
   dl.facts { grid-template-columns: 1fr; }
 }
 
-/* Phase 2: signed-in account box and sign-in page */
+/* Signed-in account box and sign-in page */
 .account { margin: 18px 20px 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); font-size: 14px; }
 .account small { display: block; opacity: .75; margin-bottom: 6px; }
 .login-page { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
 .login-box { width: 100%; max-width: 380px; margin-top: 10vh; padding: 0 16px; }
-form.search input[type=search] { padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; width: 220px; }
-form.search select, .inline-form select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+
+.inline-form select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }

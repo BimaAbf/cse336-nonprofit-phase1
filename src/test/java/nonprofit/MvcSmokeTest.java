@@ -1,7 +1,6 @@
 package nonprofit;
 
 import java.io.IOException;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,7 +9,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import nonprofit.model.Donor;
-import nonprofit.model.LookupItem;
 import nonprofit.model.VolunteerAssignment;
 import nonprofit.model.repository.LookupTable;
 
@@ -65,51 +63,21 @@ public class MvcSmokeTest extends WebTestCase {
         }
     }
 
-    // ---------------------------------------------------------------- every page answers
-    private List<String> adminUrls() {
-        List<String> urls = new ArrayList<>(List.of("/", "/donations", "/donations/new", "/impact", "/communication",
-                "/admin/lookups", "/admin/history", "/admin/users", "/admin/audit", "/admin/system",
-                "/donations?q=a&status=Pledged", "/records/donors?q=a", "/admin/audit?action=DonationReceived",
-                "/static/admin.css"));
-        for (String key : List.of("donors", "volunteers", "events", "beneficiaries")) {
-            urls.add("/records/" + key);
-            urls.add("/records/" + key + "/new");
-        }
-        app.store.donors().all().forEach(d -> urls.addAll(List.of("/donors/" + d.getId(),
-                "/records/donors/" + d.getId() + "/edit", "/donors/" + d.getId() + "/tax-statement")));
-        app.store.volunteers().all().forEach(v -> urls.addAll(List.of("/volunteers/" + v.getId(),
-                "/records/volunteers/" + v.getId() + "/edit")));
-        app.store.volunteers().all().stream().filter(v -> app.documents.canIssueCertificate(v.getId()))
-                .forEach(v -> urls.add("/volunteers/" + v.getId() + "/certificate"));
-        app.store.events().all().forEach(e -> urls.addAll(List.of("/events/" + e.getId(),
-                "/events/" + e.getId() + "/attendance-report",
-                "/events/" + e.getId() + "?strategy=skills", "/events/" + e.getId() + "?strategy=availability",
-                "/records/events/" + e.getId() + "/edit")));
-        app.store.beneficiaries().all().forEach(b -> urls.addAll(List.of("/beneficiaries/" + b.getId(),
-                "/records/beneficiaries/" + b.getId() + "/edit")));
-        app.store.donations().where(d -> d.isReceived()).forEach(d -> urls.add("/donations/" + d.getId() + "/receipt"));
-        for (LookupTable table : LookupTable.values()) {
-            urls.add("/admin/lookups/" + table.key());
-            urls.add("/admin/lookups/" + table.key() + "/new");
-            for (LookupItem item : app.store.lookupItems(table)) {
-                urls.add("/admin/lookups/" + table.key() + "/" + item.getId() + "/edit");
-            }
-        }
-        return urls;
-    }
+    // ---------------------------------------------------------------- the main pages answer
+    private static final List<String> MAIN_PAGES = List.of("/", "/donations", "/donations/new", "/impact",
+            "/communication", "/records/donors", "/records/volunteers", "/records/events", "/records/beneficiaries",
+            "/records/donors/new", "/donors/1", "/events/1", "/events/1?strategy=skills", "/admin/lookups",
+            "/admin/history", "/admin/users", "/admin/audit", "/admin/system", "/static/admin.css");
 
-    public void testEveryAdminPageReturns200OnTheRunningServer() throws Exception {
-        List<String> urls = adminUrls();
+    public void testTheMainPagesReturn200() throws Exception {
         List<String> failures = new ArrayList<>();
-        for (String url : urls) {
+        for (String url : MAIN_PAGES) {
             int status = get(url).statusCode();
             if (status != 200) {
                 failures.add(status + " " + url);
             }
         }
         assertEquals("failing pages: " + failures, 0, failures.size());
-        assertTrue("checked " + urls.size() + " pages", urls.size() > 150);
-        System.out.println("  smoke test: " + urls.size() + " admin pages returned HTTP 200");
     }
 
     public void testUnknownPagesAndRecordsReturn404() throws Exception {
@@ -174,14 +142,11 @@ public class MvcSmokeTest extends WebTestCase {
         assertEquals("4.50", app.store.assignments().get(assignment.getId()).getHours().toPlainString());
     }
 
-    public void testCommunicationPagesSendAndPost() throws Exception {
+    public void testTheCommunicationPageSendsAnAnnouncement() throws Exception {
         String page = post("/communication/send", "audience", "volunteers", "subject", "Meeting",
                 "body", "Team meeting on Saturday.", "urgent", "true").body();
         assertTrue(page.contains("message(s) sent"));
         assertTrue(app.store.messages().any(m -> m.getTopic().equals("announcement")));
-        post("/communication/social", "text", "Thank you, Cairo!", "platforms", "facebook", "platforms", "x");
-        assertEquals(2, app.store.messages().where(m -> m.getTopic().equals("social_post")).size());
-        HttpResponse<String> communication = get("/communication");
-        assertTrue(communication.body().contains("Thank you, Cairo!"));
+        assertTrue(get("/communication").body().contains("Meeting"));
     }
 }

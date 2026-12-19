@@ -100,16 +100,6 @@ public class VolunteerService {
                 store.volunteers().get(assignment.getVolunteerId()).getFullName()));
     }
 
-    /** Put back the hours an assignment had before (used to undo "log hours"; 0 is allowed). */
-    public VolunteerAssignment restoreHours(long assignmentId, BigDecimal hours) {
-        VolunteerAssignment assignment = store.assignments().get(assignmentId);
-        assignment.setHours(hours);
-        store.assignments().update(assignment);
-        bus.publish(new Events.RecordChanged("Volunteer assignment", assignmentId, "hours restored to "
-                + hours.toPlainString(), store.volunteers().get(assignment.getVolunteerId()).getFullName()));
-        return assignment;
-    }
-
     /** Hours on Completed events only: planned or cancelled events are not certified. */
     public ServiceRecord serviceRecord(long volunteerId) {
         Volunteer volunteer = store.volunteers().get(volunteerId);

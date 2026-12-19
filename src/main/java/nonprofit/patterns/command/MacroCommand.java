@@ -43,11 +43,6 @@ public class MacroCommand implements Command {
     }
 
     @Override
-    public boolean isUndoable() {
-        return commands.stream().allMatch(Command::isUndoable);
-    }
-
-    @Override
     public String description() {
         return description + " (" + commands.size() + " step" + (commands.size() == 1 ? "" : "s") + ")";
     }

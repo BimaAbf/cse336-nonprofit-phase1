@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import nonprofit.core.AccessDeniedException;
-import nonprofit.core.DomainException;
 import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Donation;
 import nonprofit.model.Role;
@@ -79,10 +78,10 @@ public class ProxyTest extends WebTestCase {
 
     public void testViewerReadsButCannotChangeOrSeePrivateData() {
         NonProfitFacade viewer = as("viewer");
-        assertFalse(viewer.listRecords(EntitySpecs.byKey("donors"), "").isEmpty());
+        assertFalse(viewer.listRecords(EntitySpecs.byKey("donors")).isEmpty());
         assertNotNull(viewer.eventOverview(1, "balanced"));
         assertNotNull(viewer.volunteerCertificate(1));
-        assertDenied(() -> viewer.listRecords(EntitySpecs.byKey("beneficiaries"), ""));
+        assertDenied(() -> viewer.listRecords(EntitySpecs.byKey("beneficiaries")));
         assertDenied(() -> viewer.communicationOverview());
         assertDenied(() -> viewer.changeEventState(3, "open"));
         assertDenied(() -> viewer.undoLastAction());
@@ -148,20 +147,6 @@ public class ProxyTest extends WebTestCase {
                 .headers().firstValue("Location").orElse(""));
     }
 
-    public void testFiveWrongPasswordsLockTheAccountForAWhile() throws Exception {
-        signOut();
-        for (int i = 0; i < 5; i++) {
-            post("/login", "username", "viewer", "password", "wrong-" + i);
-        }
-        HttpResponse<String> locked = post("/login", "username", "viewer", "password", "Viewer#2026");
-        assertTrue(locked.body().contains("Too many wrong passwords"));
-        try {
-            app.sessions.signIn("viewer", "Viewer#2026");
-            fail("still locked");
-        } catch (DomainException expected) {
-            assertTrue(expected.getMessage().contains("Too many"));
-        }
-    }
 
     public void testViewerPagesHideAndRefuseWhatTheRoleMayNotDo() throws Exception {
         signInAs("viewer", "Viewer#2026");

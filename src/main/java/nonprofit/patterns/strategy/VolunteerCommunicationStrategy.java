@@ -19,8 +19,7 @@ public class VolunteerCommunicationStrategy implements CommunicationStrategy {
 
     @Override
     public Message decorate(Message message, Recipient recipient, String channel) {
-        Message decorated = new SignatureDecorator(CommunicationStrategy.localise(message, recipient),
-                "Volunteer Coordinator");
+        Message decorated = new SignatureDecorator(message, "Volunteer Coordinator");
         return "email".equals(channel) ? new UnsubscribeFooterDecorator(decorated) : decorated;
     }
 }

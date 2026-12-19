@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import nonprofit.core.AccessDeniedException;
 import nonprofit.patterns.facade.NonProfitFacade;
+import nonprofit.model.AuditEntry;
 import nonprofit.model.Donation;
 import nonprofit.model.Donor;
 import nonprofit.model.Entity;
@@ -70,9 +71,9 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public List<Entity> listRecords(EntitySpec spec, String search) {
+    public List<Entity> listRecords(EntitySpec spec) {
         requireForRecords(spec, "see records");
-        return real.listRecords(spec, search);
+        return real.listRecords(spec);
     }
 
     @Override
@@ -130,9 +131,9 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public List<Donation> donations(String search, String status) {
+    public List<Donation> donations() {
         require(Permission.VIEW, "see donations");
-        return real.donations(search, status);
+        return real.donations();
     }
 
     @Override
@@ -220,12 +221,6 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public Delivery sendEventReminder(long eventId) {
-        require(Permission.OPERATE, "send reminders");
-        return real.sendEventReminder(eventId);
-    }
-
-    @Override
     public void assignVolunteer(long eventId, long volunteerId, String matchingStrategy) {
         require(Permission.OPERATE, "assign volunteers");
         real.assignVolunteer(eventId, volunteerId, matchingStrategy);
@@ -286,12 +281,6 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public int postOnSocialMedia(List<String> platforms, String text) {
-        require(Permission.OPERATE, "post on social media");
-        return real.postOnSocialMedia(platforms, text);
-    }
-
-    @Override
     public List<User> users() {
         require(Permission.ADMINISTER, "manage user accounts");
         return real.users();
@@ -322,9 +311,9 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public AuditPage auditLog(String action, String search) {
+    public List<AuditEntry> auditLog() {
         require(Permission.ADMINISTER, "see the audit log");
-        return real.auditLog(action, search);
+        return real.auditLog();
     }
 
     @Override

@@ -55,7 +55,7 @@ public final class EventView {
                   </div>
                 </div>
                 """.formatted(esc(e.getTitle()), esc(d.eventType()), esc(e.startText()), e.weekday(), esc(e.getLocation()),
-                Html.badge(e.getStatus()), e.getId(), e.getId(), transitions(e) + reminder(e), stateNote(e), d.registrations().size(), e.getCapacity(),
+                Html.badge(e.getStatus()), e.getId(), e.getId(), transitions(e), stateNote(e), d.registrations().size(), e.getCapacity(),
                 e.getTicketPrice().signum() > 0 ? Html.money(e.getTicketPrice()) : "Free", skills,
                 esc(e.getDescription().isBlank() ? "-" : e.getDescription()), registrationForm(e) + checkInAll(e, d.registrations()),
                 registrations(e, d.registrations()), assignments(d), suggestions(d)));
@@ -68,14 +68,6 @@ public final class EventView {
                         "cancel".equals(t.action()) ? "danger" : "", "cancel".equals(t.action())
                                 ? "Cancel this event? Attendees and volunteers will be told." : ""))
                 .collect(Collectors.joining(" "));
-    }
-
-    /** Command: SendEventReminderCommand (not undoable: messages cannot be recalled). */
-    private static String reminder(Event e) {
-        return e.state().isUpcoming()
-                ? Html.postButton("/events/" + e.getId() + "/remind", "Send reminder", "secondary",
-                        "Send a reminder to every attendee and assigned volunteer?")
-                : "";
     }
 
     /** Command: a MacroCommand of one SetAttendanceCommand per attendee not yet checked in. */

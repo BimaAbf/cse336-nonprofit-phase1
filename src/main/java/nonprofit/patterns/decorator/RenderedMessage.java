@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * The final subject and body of a message, plus metadata added by decorators
- * (which decorators ran, the tracking id, whether the Arabic translation is full or partial).
+ * (for example, which decorators ran).
  */
 public record RenderedMessage(String subject, String body, List<String> decorators,
                               Map<String, String> metadata) {

@@ -5,27 +5,20 @@ import java.util.List;
 
 import nonprofit.core.DomainException;
 import nonprofit.model.Donation;
-import nonprofit.model.Message;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.patterns.adapter.NilePayAdapter;
 import nonprofit.patterns.adapter.PaymentGateway;
 import nonprofit.patterns.adapter.PaymentGateways;
 import nonprofit.patterns.adapter.PaymentResult;
 import nonprofit.patterns.adapter.PyramidCardAdapter;
-import nonprofit.patterns.adapter.FacebookPageAdapter;
-import nonprofit.patterns.adapter.XPostAdapter;
-import nonprofit.patterns.factory.Channel;
-import nonprofit.patterns.factory.ChannelFactory;
 import nonprofit.patterns.factory.OnlineDonationMethod;
 import nonprofit.patterns.singleton.Configuration;
 import nonprofit.patterns.adapter.NilePaySdk;
 import nonprofit.patterns.adapter.PyramidCardApi;
-import nonprofit.patterns.adapter.FacebookGraphClient;
-import nonprofit.patterns.adapter.XApiClient;
 
 /**
- * Adapter: vendor SDKs with their own interfaces (the Adaptees) are wrapped so that our code
- * only sees PaymentGateway and Channel (the Targets).
+ * Adapter: two payment vendors with their own interfaces (the Adaptees) are wrapped so that our
+ * code only sees PaymentGateway (the Target).
  */
 public class AdapterTest extends WebTestCase {
 
@@ -101,48 +94,4 @@ public class AdapterTest extends WebTestCase {
         assertEquals(before, app.store.donations().all().size());
     }
 
-    public void testSocialChannelsAreAdaptersBuiltByTheFactory() {
-        ChannelFactory factory = new ChannelFactory(app.outbox);
-        Channel facebook = factory.create("facebook");
-        Channel x = factory.create("x");
-        assertTrue(facebook instanceof FacebookPageAdapter);
-        assertTrue(x instanceof XPostAdapter);
-        Channel.DeliveryResult posted = facebook.send("@NourFoundation", "", "Food drive on Friday.");
-        assertTrue(posted.ok());
-        assertTrue(posted.detail().contains("NourFoundationSim_"));
-        assertTrue(app.outbox.tail(1).get(0).contains("post_id=NourFoundationSim_"));
-        assertFalse(facebook.send("@NourFoundation", "", " ").ok());
-    }
-
-    public void testFacebookAdapterReportsVendorErrors() {
-        Channel noToken = new FacebookPageAdapter("facebook", app.outbox, new FacebookGraphClient(), "Page", "");
-        Channel.DeliveryResult result = noToken.send("@Page", "", "Hello");
-        assertFalse(result.ok());
-        assertTrue(result.detail().startsWith("OAuthException"));
-    }
-
-    public void testXAdapterShortensLongPostsAndKeepsTheSignature() {
-        XApiClient client = new XApiClient("token");
-        Channel x = new XPostAdapter("x", app.outbox, client);
-        String body = "a".repeat(400) + "\n\n- Nour Community Foundation";
-        Channel.DeliveryResult result = x.send("@NourFoundation", "", body);
-        assertTrue(result.detail(), result.ok());
-        assertTrue(result.detail().contains("shortened to 280"));
-        assertEquals(1, client.postCount());
-        String line = app.outbox.tail(1).get(0);
-        assertTrue(line.contains("...\\n\\n- Nour Community Foundation"));
-        // the vendor's exception becomes a failed delivery, not a crash
-        Channel.DeliveryResult unauthorised = new XPostAdapter("x", app.outbox, new XApiClient("")).send("@N", "", "Hi");
-        assertFalse(unauthorised.ok());
-        assertTrue(unauthorised.detail().startsWith("X API 401"));
-    }
-
-    public void testTheSocialPostPageGoesThroughBothAdapters() throws Exception {
-        List<Message> log = app.communication.postSocial(List.of("facebook", "x"), "b".repeat(300));
-        assertEquals(2, log.size());
-        assertTrue(log.stream().allMatch(Message::isSent));
-        String page = get("/communication").body();
-        assertTrue(page.contains("FacebookPageAdapter"));
-        assertTrue(get("/donations/new").body().contains("NilePay"));
-    }
 }

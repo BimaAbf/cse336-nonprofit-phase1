@@ -3,16 +3,15 @@ package nonprofit.patterns.strategy;
 import java.util.List;
 
 import nonprofit.model.Recipient;
-import nonprofit.patterns.decorator.ArabicTranslationDecorator;
 import nonprofit.patterns.decorator.Message;
 
 /**
  * PATTERN: Strategy | ROLE: Strategy interface. ConcreteStrategies: Donor-, Volunteer-,
  *          Beneficiary- and AttendeeCommunicationStrategy. Context: CommunicationService.
- * WHY: each audience is contacted differently. Donors get branded, tracked email on the channel
- *      they prefer; volunteers get fast SMS/WhatsApp for urgent news; beneficiaries get short
- *      Arabic SMS without tracking (privacy). The service picks the strategy by recipient kind,
- *      so a new audience is one new class, not another branch in an if/else chain.
+ * WHY: each audience is contacted differently. Donors get branded email on the channel they
+ *      prefer; volunteers get fast SMS/WhatsApp for urgent news; beneficiaries get a short SMS
+ *      with no branding. The service picks the strategy by recipient kind, so a new audience is
+ *      one new class, not another branch in an if/else chain.
  */
 public interface CommunicationStrategy {
 
@@ -30,9 +29,5 @@ public interface CommunicationStrategy {
             }
         }
         return List.of();
-    }
-
-    static Message localise(Message message, Recipient recipient) {
-        return "ar".equals(recipient.language()) ? new ArabicTranslationDecorator(message) : message;
     }
 }

@@ -3,7 +3,6 @@ package nonprofit.patterns.adapter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-
 /**
  * PATTERN: Adapter (object adapter) | ROLE: Adapter
  * Target: PaymentGateway. Adaptee: NilePaySdk (simulated vendor SDK).

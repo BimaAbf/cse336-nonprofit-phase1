@@ -2,7 +2,6 @@ package nonprofit.view;
 
 import static nonprofit.view.Html.esc;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,15 +23,7 @@ public final class DonationViews {
     private DonationViews() {
     }
 
-    private static final Map<String, String> STATUSES = new LinkedHashMap<>();
-
-    static {
-        STATUSES.put("", "Any status");
-        STATUSES.put("Received", "Received");
-        STATUSES.put("Pledged", "Pledged");
-    }
-
-    public static String list(Request request, List<Donation> donations, Names names, String search, String status) {
+    public static String list(Request request, List<Donation> donations, Names names) {
         String rows = Html.rows(donations, d -> "<tr><td style=\"white-space:nowrap\">" + d.getDonationDate()
                 + "</td><td><a href=\"/donors/" + d.getDonorId() + "\">" + esc(names.donors().get(d.getDonorId()))
                 + "</a></td><td>" + esc(names.types().get(d.getDonationTypeId())) + "</td><td>"
@@ -43,15 +34,13 @@ public final class DonationViews {
                 + "</td></tr>", 8, "No donations yet.");
         return Layout.page(request, "Donations", """
                 <h1>Donations</h1>
-                <p class="subtitle">%d donation(s)%s. Pledges and cheques stay "Pledged" until marked as received.</p>
-                <div class="toolbar"><a class="btn" href="/donations/new">Record a donation</a> %s</div>
+                <p class="subtitle">%d donation(s). Pledges and cheques stay "Pledged" until marked as received.</p>
+                <div class="toolbar"><a class="btn" href="/donations/new">Record a donation</a></div>
                 <div class="table-wrap"><table>
                 <tr><th>Date</th><th>Donor</th><th>Type</th><th>Method</th><th class="num">Amount</th><th>Status</th><th>Reference</th><th></th></tr>
                 %s
                 </table></div>
-                """.formatted(donations.size(), search.isBlank() && status.isBlank() ? "" : " found",
-                Html.searchForm("/donations", search, "<select name=\"status\" aria-label=\"Status\">"
-                        + Html.options(STATUSES, status) + "</select>"), rows));
+                """.formatted(donations.size(), rows));
     }
 
     private static String actions(Donation d) {

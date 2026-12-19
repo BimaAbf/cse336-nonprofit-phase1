@@ -1,8 +1,6 @@
 package nonprofit.model.service;
 
 import java.security.SecureRandom;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
@@ -12,27 +10,16 @@ import nonprofit.core.DomainException;
 import nonprofit.model.User;
 
 /**
- * Who is signed in. A successful sign-in gets a random token (kept in an HttpOnly cookie); the
- * token is looked up on every request. Sessions live in memory, end after 8 idle hours, and
- * five wrong passwords lock the username for five minutes.
+ * Who is signed in. A successful sign-in gets a random token (kept in an HttpOnly cookie) that
+ * is looked up on every request. Sessions live in memory until sign-out or a server restart.
  */
 public class SessionManager {
 
     public static final String COOKIE = "np_session";
-    private static final Duration IDLE_LIMIT = Duration.ofHours(8);
-    private static final int MAX_FAILURES = 5;
-    private static final Duration LOCK_TIME = Duration.ofMinutes(5);
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private record Session(long userId, Instant lastSeen) {
-    }
-
-    private record Failures(int count, Instant lockedUntil) {
-    }
-
     private final UserService users;
-    private final Map<String, Session> sessions = new ConcurrentHashMap<>();
-    private final Map<String, Failures> failures = new ConcurrentHashMap<>();
+    private final Map<String, Long> sessions = new ConcurrentHashMap<>();
 
     public SessionManager(UserService users) {
         this.users = users;
@@ -40,48 +27,32 @@ public class SessionManager {
 
     /** Check the credentials and return a new session token. */
     public String signIn(String username, String password) {
-        String key = username == null ? "" : username.trim().toLowerCase();
-        Failures previous = failures.get(key);
-        if (previous != null && previous.lockedUntil() != null && Instant.now().isBefore(previous.lockedUntil())) {
-            throw new DomainException("Too many wrong passwords. Try again in a few minutes.");
-        }
-        Optional<User> user = users.authenticate(key, password == null ? "" : password);
-        if (user.isEmpty()) {
-            int count = previous == null ? 1 : previous.count() + 1;
-            failures.put(key, new Failures(count, count >= MAX_FAILURES ? Instant.now().plus(LOCK_TIME) : null));
-            throw new DomainException("Wrong username or password.");
-        }
-        failures.remove(key);
+        String name = username == null ? "" : username.trim().toLowerCase();
+        User user = users.authenticate(name, password == null ? "" : password)
+                .orElseThrow(() -> new DomainException("Wrong username or password."));
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        sessions.put(token, new Session(user.get().getId(), Instant.now()));
+        sessions.put(token, user.getId());
         return token;
     }
 
     /** The active user behind a token, re-read each time so role changes apply at once. */
     public Optional<User> userFor(String token) {
-        Session session = token == null || token.isEmpty() ? null : sessions.get(token);
-        if (session == null) {
+        Long userId = token == null ? null : sessions.get(token);
+        if (userId == null) {
             return Optional.empty();
         }
-        if (Instant.now().isAfter(session.lastSeen().plus(IDLE_LIMIT))) {
-            sessions.remove(token);
-            return Optional.empty();
-        }
-        User user;
         try {
-            user = users.get(session.userId());
+            User user = users.get(userId);
+            if (user.isActive()) {
+                return Optional.of(user);
+            }
         } catch (RuntimeException e) {
-            sessions.remove(token);
-            return Optional.empty();
+            // the account was deleted: fall through and end the session
         }
-        if (!user.isActive()) {
-            sessions.remove(token);
-            return Optional.empty();
-        }
-        sessions.put(token, new Session(session.userId(), Instant.now()));
-        return Optional.of(user);
+        sessions.remove(token);
+        return Optional.empty();
     }
 
     public void signOut(String token) {

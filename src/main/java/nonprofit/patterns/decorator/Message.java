@@ -5,8 +5,8 @@ import java.util.Map;
 /**
  * PATTERN: Decorator | ROLE: Component interface
  * WHY: the same thank-you text needs different extras depending on who receives it and how
- *      (branding for donors, Arabic for beneficiaries, tracking only on email, an unsubscribe
- *      line where consent rules require it). Decorators wrap a Message and are themselves
+ *      (branding for donors, a signature from the right team, an unsubscribe line where
+ *      consent rules require it). Decorators wrap a Message and are themselves
  *      Messages, so a communication strategy stacks exactly the extras it wants at run time
  *      instead of needing one subclass per combination.
  */

@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;
 
-
 /**
  * PATTERN: Adapter (object adapter) | ROLE: Adapter
  * Target: PaymentGateway. Adaptee: PyramidCardApi (simulated vendor client).
