@@ -23,6 +23,7 @@ public final class AllTests {
         suite.addTestSuite(TemplateMethodTest.class);
         suite.addTestSuite(AdapterTest.class);
         suite.addTestSuite(CommandTest.class);
+        suite.addTestSuite(FacadeTest.class);
         return suite;
     }
 }

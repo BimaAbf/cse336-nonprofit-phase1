@@ -51,6 +51,19 @@ public class MvcSmokeTest extends WebTestCase {
         }
     }
 
+    /** Facade: controllers reach the system only through NonProfitFacade. */
+    public void testControllersOnlyTalkToTheFacade() throws IOException {
+        for (String source : sources("controller")) {
+            assertFalse(source, source.contains("import nonprofit.App;"));
+            assertFalse(source, source.contains("import nonprofit.model.service."));
+            assertFalse(source, source.contains("import nonprofit.model.repository.DataStore"));
+            assertFalse(source, source.contains("import nonprofit.patterns.command."));
+        }
+        for (String source : sources("facade")) {
+            assertFalse(source, source.contains("import nonprofit.view") || source.contains("import nonprofit.controller"));
+        }
+    }
+
     // ---------------------------------------------------------------- every page answers
     private List<String> adminUrls() {
         List<String> urls = new ArrayList<>(List.of("/", "/donations", "/donations/new", "/impact", "/communication",

@@ -1,18 +1,22 @@
 package nonprofit.controller;
 
-import nonprofit.App;
+import nonprofit.facade.NonProfitFacade;
 import nonprofit.view.DashboardView;
 
 /** Dashboard controller. */
 public final class DashboardController {
 
-    private final App app;
+    private final FacadeSource facades;
 
-    public DashboardController(App app) {
-        this.app = app;
+    public DashboardController(FacadeSource facades) {
+        this.facades = facades;
+    }
+
+    private NonProfitFacade facade(Request request) {
+        return facades.forRequest(request);
     }
 
     public void register(Router router) {
-        router.get("/", r -> Response.html(DashboardView.render(r, app.dashboard.summary())));
+        router.get("/", r -> Response.html(DashboardView.render(r, facade(r).dashboard())));
     }
 }

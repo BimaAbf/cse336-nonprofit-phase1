@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import nonprofit.App;
+import nonprofit.facade.NonProfitFacade;
 import nonprofit.model.Editable;
 import nonprofit.model.Entity;
 import nonprofit.model.LookupItem;
@@ -17,15 +17,19 @@ import nonprofit.view.CrudViews;
 
 /**
  * Generic CRUD controller for donors, volunteers, events and beneficiaries (MVC: Controller).
- * It reads the EntitySpec, converts the posted form with Editable.set(), asks RecordService to
+ * It reads the EntitySpec, converts the posted form with Editable.set(), asks the facade to
  * save, and picks the generic view.
  */
 public final class CrudController {
 
-    private final App app;
+    private final FacadeSource facades;
 
-    public CrudController(App app) {
-        this.app = app;
+    public CrudController(FacadeSource facades) {
+        this.facades = facades;
+    }
+
+    private NonProfitFacade facade(Request request) {
+        return facades.forRequest(request);
     }
 
     public void register(Router router) {
@@ -33,8 +37,8 @@ public final class CrudController {
         router.get("/records/{key}/new", r -> form(r, spec(r), spec(r).newRecord(), true, List.of()));
         router.post("/records/{key}/new", r -> save(r, spec(r).newRecord(), true));
         router.get("/records/{key}/{id}/edit",
-                r -> form(r, spec(r), app.records.get(spec(r), r.id("id")), false, List.of()));
-        router.post("/records/{key}/{id}/edit", r -> save(r, app.records.get(spec(r), r.id("id")), false));
+                r -> form(r, spec(r), facade(r).getRecord(spec(r), r.id("id")), false, List.of()));
+        router.post("/records/{key}/{id}/edit", r -> save(r, facade(r).getRecord(spec(r), r.id("id")), false));
         router.post("/records/{key}/{id}/delete", this::delete);
     }
 
@@ -44,11 +48,11 @@ public final class CrudController {
 
     private Response list(Request request) {
         EntitySpec spec = spec(request);
-        return Response.html(CrudViews.list(request, spec, app.records.list(spec), labels(spec, false)));
+        return Response.html(CrudViews.list(request, spec, facade(request).listRecords(spec), labels(request, spec, false)));
     }
 
     private Response form(Request request, EntitySpec spec, Entity record, boolean isNew, List<String> errors) {
-        return Response.html(CrudViews.form(request, spec, record, isNew, labels(spec, true), errors));
+        return Response.html(CrudViews.form(request, spec, record, isNew, labels(request, spec, true), errors));
     }
 
     private Response save(Request request, Entity record, boolean isNew) {
@@ -58,16 +62,16 @@ public final class CrudController {
             return form(request, spec, record, isNew, errors);
         }
         if (isNew) {
-            app.records.create(spec, record);
+            facade(request).createRecord(spec, record);
         } else {
-            app.records.update(spec, record);
+            facade(request).updateRecord(spec, record);
         }
         return Response.redirect(spec.detailUrl(record.getId()), spec.singular() + " saved.", "success");
     }
 
     private Response delete(Request request) {
         EntitySpec spec = spec(request);
-        app.records.delete(spec, request.id("id"));
+        facade(request).deleteRecord(spec, request.id("id"));
         return Response.redirect("/records/" + spec.key(), spec.singular() + " deleted.", "success");
     }
 
@@ -98,14 +102,15 @@ public final class CrudController {
      * Per field: value -> label. For forms only active look-up rows are offered; lists show the
      * names of every row so old records still display correctly.
      */
-    private Map<String, Map<String, String>> labels(EntitySpec spec, boolean activeOnly) {
+    private Map<String, Map<String, String>> labels(Request request, EntitySpec spec, boolean activeOnly) {
         Map<String, Map<String, String>> labels = new HashMap<>();
         for (FieldSpec field : spec.fields()) {
             if (field.lookup() == null) {
                 labels.put(field.name(), field.choices());
                 continue;
             }
-            List<LookupItem> items = activeOnly ? app.lookups.options(field.lookup()) : app.lookups.items(field.lookup());
+            List<LookupItem> items = activeOnly ? facade(request).lookupOptions(field.lookup())
+                    : facade(request).lookupItems(field.lookup());
             Map<String, String> map = new LinkedHashMap<>();
             items.forEach(i -> map.put(field.storesCode() ? i.getCode() : String.valueOf(i.getId()), i.getName()));
             labels.put(field.name(), map);

@@ -1,25 +1,21 @@
 package nonprofit.controller;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
-import nonprofit.App;
-import nonprofit.model.Message;
-import nonprofit.model.Recipient;
-import nonprofit.model.repository.LookupTable;
+import nonprofit.facade.NonProfitFacade;
 import nonprofit.view.CommunicationView;
 
 /** Communication Module controller: send to a group, post on social media, see the log. */
 public final class CommunicationController {
 
-    private static final Map<String, String> AUDIENCES = audiences();
+    private final FacadeSource facades;
 
-    private final App app;
+    public CommunicationController(FacadeSource facades) {
+        this.facades = facades;
+    }
 
-    public CommunicationController(App app) {
-        this.app = app;
+    private NonProfitFacade facade(Request request) {
+        return facades.forRequest(request);
     }
 
     public void register(Router router) {
@@ -29,56 +25,22 @@ public final class CommunicationController {
     }
 
     private Response index(Request request) {
-        List<Message> messages = app.store.messages().all(Comparator.comparing(Message::getId).reversed())
-                .stream().limit(40).toList();
-        return Response.html(CommunicationView.render(request, AUDIENCES,
-                app.lookups.options(LookupTable.COMMUNICATION_CHANNELS).stream()
-                        .filter(c -> "social".equals(c.getExtra())).toList(),
-                messages, app.outbox.tail(8)));
+        NonProfitFacade.CommunicationOverview c = facade(request).communicationOverview();
+        return Response.html(CommunicationView.render(request, c.audiences(), c.socialChannels(),
+                c.recentMessages(), c.outboxTail()));
     }
 
     private Response send(Request request) {
-        String subject = request.param("subject").trim();
-        String body = request.param("body").trim();
-        if (!AUDIENCES.containsKey(request.param("audience")) || subject.isEmpty() || body.isEmpty()) {
-            return Response.redirect("/communication", "Choose an audience and write a subject and a message.", "error");
-        }
-        boolean urgent = request.has("urgent");
-        int sent = 0;
-        int total = 0;
-        for (Recipient recipient : audience(request.param("audience"))) {
-            for (Message message : app.communication.send(recipient, "announcement", subject, body, urgent, Map.of())) {
-                total++;
-                sent += message.isSent() ? 1 : 0;
-            }
-        }
-        return Response.redirect("/communication", sent + " message(s) sent, " + (total - sent)
+        NonProfitFacade.Delivery delivery = facade(request).sendAnnouncement(request.param("audience"),
+                request.param("subject").trim(), request.param("body").trim(), request.has("urgent"));
+        return Response.redirect("/communication", delivery.sent() + " message(s) sent, "
+                + (delivery.attempted() - delivery.sent())
                 + " skipped (no consent, inactive channel or invalid address).", "success");
     }
 
-    private List<Recipient> audience(String key) {
-        return switch (key) {
-            case "donors" -> app.store.donors().all().stream().map(Recipient::of).toList();
-            case "volunteers" -> app.store.volunteers().where(v -> v.isActive()).stream().map(Recipient::of).toList();
-            default -> app.store.beneficiaries().all().stream().map(Recipient::of).toList();
-        };
-    }
-
-    private static Map<String, String> audiences() {
-        Map<String, String> audiences = new LinkedHashMap<>();
-        audiences.put("donors", "All donors");
-        audiences.put("volunteers", "Active volunteers");
-        audiences.put("beneficiaries", "All beneficiaries");
-        return audiences;
-    }
-
     private Response postSocial(Request request) {
-        String text = request.param("text").trim();
         List<String> platforms = request.params("platforms");
-        if (text.isEmpty() || platforms.isEmpty()) {
-            return Response.redirect("/communication", "Write the post and choose at least one platform.", "error");
-        }
-        int posted = app.communication.postSocial(platforms, text).size();
+        int posted = facade(request).postOnSocialMedia(platforms, request.param("text").trim());
         return Response.redirect("/communication", "Posted on " + posted + " platform(s).", "success");
     }
 }

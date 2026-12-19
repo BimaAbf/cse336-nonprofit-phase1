@@ -1,35 +1,33 @@
 package nonprofit.controller;
 
-import nonprofit.App;
-import nonprofit.model.Beneficiary;
-import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.command.RecordDistributionCommand;
+import nonprofit.facade.NonProfitFacade;
 import nonprofit.view.BeneficiaryViews;
 
 /** Beneficiary Management controller: beneficiary page, distributions and impact summary. */
 public final class BeneficiaryController {
 
-    private final App app;
+    private final FacadeSource facades;
 
-    public BeneficiaryController(App app) {
-        this.app = app;
+    public BeneficiaryController(FacadeSource facades) {
+        this.facades = facades;
+    }
+
+    private NonProfitFacade facade(Request request) {
+        return facades.forRequest(request);
     }
 
     public void register(Router router) {
         router.get("/beneficiaries/{id}", this::detail);
         router.post("/beneficiaries/{id}/distributions", r -> {
-            app.commands.run(new RecordDistributionCommand(app.beneficiaries, r.id("id"), r.param("item"),
-                    r.param("quantity"), r.param("unit_value")));
+            facade(r).recordDistribution(r.id("id"), r.param("item"), r.param("quantity"), r.param("unit_value"));
             return Response.redirectWithUndo("/beneficiaries/" + r.id("id"),
                     "Distribution recorded; the beneficiary was notified.");
         });
-        router.get("/impact", r -> Response.html(BeneficiaryViews.impact(r, app.beneficiaries.impactByNeed())));
+        router.get("/impact", r -> Response.html(BeneficiaryViews.impact(r, facade(r).impactByNeed())));
     }
 
     private Response detail(Request request) {
-        long id = request.id("id");
-        Beneficiary beneficiary = app.store.beneficiaries().get(id);
-        String need = app.store.lookupNames(LookupTable.NEED_CATEGORIES).getOrDefault(beneficiary.getNeedCategoryId(), "");
-        return Response.html(BeneficiaryViews.detail(request, beneficiary, need, app.beneficiaries.distributionsFor(id)));
+        NonProfitFacade.BeneficiaryOverview b = facade(request).beneficiaryOverview(request.id("id"));
+        return Response.html(BeneficiaryViews.detail(request, b.beneficiary(), b.needCategory(), b.distributions()));
     }
 }

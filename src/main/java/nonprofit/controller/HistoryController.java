@@ -1,22 +1,26 @@
 package nonprofit.controller;
 
-import nonprofit.App;
+import nonprofit.facade.NonProfitFacade;
 import nonprofit.view.HistoryView;
 
-/** Admin page: the action history kept by the CommandInvoker, and the Undo action. */
+/** Admin page: the action history (Command pattern), and the Undo action. */
 public final class HistoryController {
 
-    private final App app;
+    private final FacadeSource facades;
 
-    public HistoryController(App app) {
-        this.app = app;
+    public HistoryController(FacadeSource facades) {
+        this.facades = facades;
+    }
+
+    private NonProfitFacade facade(Request request) {
+        return facades.forRequest(request);
     }
 
     public void register(Router router) {
-        router.get("/admin/history", r -> Response.html(HistoryView.render(r, app.commands.history(),
-                app.commands.nextUndo().orElse(""))));
+        router.get("/admin/history", r -> Response.html(HistoryView.render(r, facade(r).actionHistory(),
+                facade(r).nextUndo().orElse(""))));
         router.post("/history/undo", r -> {
-            String undone = app.commands.undoLast();
+            String undone = facade(r).undoLastAction();
             String back = r.referer().isBlank() ? "/admin/history" : r.referer();
             return Response.redirect(back, "Undone: " + undone + ".", "success");
         });

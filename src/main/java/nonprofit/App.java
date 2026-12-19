@@ -14,11 +14,14 @@ import nonprofit.controller.CrudController;
 import nonprofit.controller.DashboardController;
 import nonprofit.controller.DonationController;
 import nonprofit.controller.EventController;
+import nonprofit.controller.FacadeSource;
 import nonprofit.controller.FrontController;
 import nonprofit.controller.HistoryController;
 import nonprofit.controller.LookupController;
 import nonprofit.controller.Router;
 import nonprofit.controller.VolunteerController;
+import nonprofit.facade.NonProfitFacade;
+import nonprofit.facade.NonProfitFacadeImpl;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.service.BeneficiaryService;
 import nonprofit.model.service.CommunicationService;
@@ -60,6 +63,8 @@ public final class App {
     public final DashboardService dashboard;
     public final DocumentService documents;
     public final CommandInvoker commands;
+    /** The single entry point the controllers use (Facade pattern). */
+    public final NonProfitFacade facade;
 
     public App(Path dataDir) {
         store = DataStore.open(dataDir.resolve("nonprofit.dat"));
@@ -78,19 +83,22 @@ public final class App {
         dashboard = new DashboardService(store, counters);
         documents = new DocumentService(donations, volunteers, events);
         commands = new CommandInvoker();
+        facade = new NonProfitFacadeImpl(new NonProfitFacadeImpl.Subsystems(store, outbox, donations, events,
+                volunteers, beneficiaries, communication, documents, lookups, records, dashboard, commands));
     }
 
     public Router router() {
         Router router = new Router();
-        new DashboardController(this).register(router);
-        new CrudController(this).register(router);
-        new DonationController(this).register(router);
-        new EventController(this).register(router);
-        new VolunteerController(this).register(router);
-        new BeneficiaryController(this).register(router);
-        new CommunicationController(this).register(router);
-        new LookupController(this).register(router);
-        new HistoryController(this).register(router);
+        FacadeSource facades = request -> facade;
+        new DashboardController(facades).register(router);
+        new CrudController(facades).register(router);
+        new DonationController(facades).register(router);
+        new EventController(facades).register(router);
+        new VolunteerController(facades).register(router);
+        new BeneficiaryController(facades).register(router);
+        new CommunicationController(facades).register(router);
+        new LookupController(facades).register(router);
+        new HistoryController(facades).register(router);
         return router;
     }
 
