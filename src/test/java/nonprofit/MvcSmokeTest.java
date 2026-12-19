@@ -63,7 +63,10 @@ public class MvcSmokeTest extends WebTestCase {
                 "/records/donors/" + d.getId() + "/edit", "/donors/" + d.getId() + "/tax-statement")));
         app.store.volunteers().all().forEach(v -> urls.addAll(List.of("/volunteers/" + v.getId(),
                 "/records/volunteers/" + v.getId() + "/edit")));
+        app.store.volunteers().all().stream().filter(v -> app.documents.canIssueCertificate(v.getId()))
+                .forEach(v -> urls.add("/volunteers/" + v.getId() + "/certificate"));
         app.store.events().all().forEach(e -> urls.addAll(List.of("/events/" + e.getId(),
+                "/events/" + e.getId() + "/attendance-report",
                 "/events/" + e.getId() + "?strategy=skills", "/events/" + e.getId() + "?strategy=availability",
                 "/records/events/" + e.getId() + "/edit")));
         app.store.beneficiaries().all().forEach(b -> urls.addAll(List.of("/beneficiaries/" + b.getId(),

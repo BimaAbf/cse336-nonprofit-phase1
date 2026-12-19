@@ -10,12 +10,10 @@ import nonprofit.controller.Request;
 import nonprofit.model.Donation;
 import nonprofit.model.Donor;
 import nonprofit.model.LookupItem;
-import nonprofit.model.service.DonationService.Receipt;
-import nonprofit.model.service.DonationService.TaxStatement;
 import nonprofit.patterns.singleton.Configuration;
 import nonprofit.patterns.strategy.tax.Deduction;
 
-/** Donation pages: list, record form, donor page, printable receipt and annual statement. */
+/** Donation pages: list, record form and donor page (printed documents: see DocumentView). */
 public final class DonationViews {
 
     /** Names used to show donations: donor, donation type and payment method by id. */
@@ -125,47 +123,6 @@ public final class DonationViews {
                 yes(donor.isConsentEmail()), yes(donor.isConsentSms()), yes(donor.isConsentWhatsapp()),
                 Html.patternNote("Strategy: the \"Deductible\" column is computed by the <code>TaxDeductionStrategy</code> "
                         + "chosen by the donation type's tax rule."), rows));
-    }
-
-    public static String receipt(Receipt r) {
-        Donation d = r.donation();
-        String reference = d.getReference().isBlank() ? "" : " (ref. " + esc(d.getReference()) + ")";
-        String goods = d.getInKindDescription().isBlank() ? ""
-                : "<tr><th>Goods</th><td>" + esc(d.getInKindDescription()) + "</td></tr>";
-        return PrintLayout.page("Receipt " + d.getReceiptNo(), """
-                <h2>Donation receipt %s</h2>
-                <table>
-                  <tr><th>Donor</th><td>%s</td></tr>
-                  <tr><th>Date received</th><td>%s</td></tr>
-                  <tr><th>Donation type</th><td>%s</td></tr>
-                  <tr><th>Payment method</th><td>%s%s</td></tr>
-                  %s
-                  <tr><th>Amount</th><td>%s</td></tr>
-                  <tr class="total"><td>Tax-deductible amount</td><td>%s</td></tr>
-                </table>
-                <p class="small">%s</p>
-                <p>Thank you for supporting our community programmes.</p>
-                """.formatted(esc(d.getReceiptNo()), esc(r.donor().getFullName()), d.getDonationDate(),
-                esc(r.donationType().getName()), esc(r.paymentMethod().getName()), reference, goods,
-                Html.money(d.getAmount()), Html.money(r.deduction().deductible()), esc(r.deduction().explanation())));
-    }
-
-    public static String taxStatement(TaxStatement s) {
-        String rows = Html.rows(s.lines(), l -> "<tr><td>" + l.donation().getDonationDate() + "</td><td>"
-                + esc(l.typeName()) + "</td><td class=\"num\">" + Html.money(l.donation().getAmount())
-                + "</td><td class=\"num\">" + Html.money(l.deduction().deductible()) + "</td></tr>", 4,
-                "No received donations in " + s.year() + ".");
-        return PrintLayout.page("Tax statement " + s.year(), """
-                <h2>Annual donation statement %d</h2>
-                <p>Donor: <strong>%s</strong></p>
-                <table>
-                  <tr><th>Date</th><th>Type</th><th class="num">Amount</th><th class="num">Deductible</th></tr>
-                  %s
-                  <tr class="total"><td colspan="2">Total</td><td class="num">%s</td><td class="num">%s</td></tr>
-                </table>
-                <p class="small">Only donations with status "Received" are included. Deductible amounts follow each donation type's tax rule.</p>
-                """.formatted(s.year(), esc(s.donor().getFullName()), rows, Html.money(s.total()),
-                Html.money(s.totalDeductible())));
     }
 
     private static String yes(boolean value) {

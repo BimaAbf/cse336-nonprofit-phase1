@@ -1,5 +1,6 @@
 package nonprofit.model.service;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import nonprofit.core.ValidationException;
 import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.repository.DataStore;
+import nonprofit.model.repository.LookupTable;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.Events;
 import nonprofit.patterns.state.EventStates;
@@ -18,6 +20,15 @@ import nonprofit.patterns.state.EventStates;
  * Every state change is published as EventUpdated, so attendees and volunteers are told.
  */
 public class EventService {
+
+    /** A volunteer on the attendance report. */
+    public record VolunteerLine(String name, BigDecimal hours) {
+    }
+
+    /** Everything the attendance report of one event shows. */
+    public record AttendanceSheet(Event event, String eventType, List<EventRegistration> registrations,
+                                  List<VolunteerLine> volunteers) {
+    }
 
     private final DataStore store;
     private final EventBus bus;
@@ -30,6 +41,15 @@ public class EventService {
     public List<EventRegistration> registrations(long eventId) {
         return store.registrations().where(r -> r.getEventId() == eventId).stream()
                 .sorted(Comparator.comparing(EventRegistration::getAttendeeName)).toList();
+    }
+
+    public AttendanceSheet attendanceSheet(long eventId) {
+        Event event = store.events().get(eventId);
+        List<VolunteerLine> volunteers = store.assignments().where(a -> a.getEventId() == eventId).stream()
+                .map(a -> new VolunteerLine(store.volunteers().get(a.getVolunteerId()).getFullName(), a.getHours()))
+                .sorted(Comparator.comparing(VolunteerLine::name)).toList();
+        return new AttendanceSheet(event, store.lookup(LookupTable.EVENT_TYPES).get(event.getEventTypeId()).getName(),
+                registrations(eventId), volunteers);
     }
 
     public EventRegistration register(long eventId, String name, String email, String phone) {

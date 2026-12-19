@@ -20,6 +20,7 @@ public final class AllTests {
         suite.addTestSuite(LookupCrudTest.class);
         // Phase 2
         suite.addTestSuite(StateTest.class);
+        suite.addTestSuite(TemplateMethodTest.class);
         return suite;
     }
 }

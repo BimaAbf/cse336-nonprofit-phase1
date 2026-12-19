@@ -15,6 +15,7 @@ import nonprofit.model.Donor;
 import nonprofit.model.Fields;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.patterns.strategy.tax.Deduction;
+import nonprofit.view.DocumentView;
 import nonprofit.view.DonationViews;
 
 /** Donation Management controller: donations, receipts, donor page and tax statements. */
@@ -38,11 +39,13 @@ public final class DonationController {
             app.donations.delete(r.id("id"));
             return Response.redirect("/donations", "Donation deleted.", "success");
         });
-        router.get("/donations/{id}/receipt", r -> Response.html(DonationViews.receipt(app.donations.receipt(r.id("id")))));
+        router.get("/donations/{id}/receipt",
+                r -> Response.html(DocumentView.render(app.documents.receipt(r.id("id")), "/donations")));
         router.get("/donors/{id}", this::donor);
         router.get("/donors/{id}/tax-statement", r -> {
             int year = r.param("year").isBlank() ? LocalDate.now().getYear() : Integer.parseInt(r.param("year"));
-            return Response.html(DonationViews.taxStatement(app.donations.taxStatement(r.id("id"), year)));
+            return Response.html(DocumentView.render(app.documents.taxStatement(r.id("id"), year),
+                    "/donors/" + r.id("id")));
         });
     }
 

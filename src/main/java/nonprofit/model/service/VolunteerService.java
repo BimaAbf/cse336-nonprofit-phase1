@@ -1,6 +1,7 @@
 package nonprofit.model.service;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,11 +14,20 @@ import nonprofit.model.VolunteerAssignment;
 import nonprofit.model.repository.DataStore;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.Events;
+import nonprofit.patterns.state.EventStates;
 import nonprofit.patterns.strategy.matching.MatchingStrategy;
 import nonprofit.patterns.strategy.matching.VolunteerMatcher;
 
 /** Volunteer Management: matching (Strategy), assignment and hours. */
 public class VolunteerService {
+
+    /** One completed event a volunteer worked at, for the certificate. */
+    public record ServiceLine(Event event, BigDecimal hours) {
+    }
+
+    /** What a volunteer certificate certifies: hours on events that actually took place. */
+    public record ServiceRecord(Volunteer volunteer, List<ServiceLine> lines, BigDecimal totalHours) {
+    }
 
     private final DataStore store;
     private final EventBus bus;
@@ -76,6 +86,19 @@ public class VolunteerService {
         store.assignments().update(assignment);
         bus.publish(new Events.HoursLogged(assignmentId, assignment.getVolunteerId(), hours));
         return assignment;
+    }
+
+    /** Hours on Completed events only: planned or cancelled events are not certified. */
+    public ServiceRecord serviceRecord(long volunteerId) {
+        Volunteer volunteer = store.volunteers().get(volunteerId);
+        List<ServiceLine> lines = assignmentsForVolunteer(volunteerId).stream()
+                .filter(a -> a.getHours().signum() > 0)
+                .map(a -> new ServiceLine(store.events().get(a.getEventId()), a.getHours()))
+                .filter(l -> l.event().getStatus().equals(EventStates.COMPLETED.name()))
+                .sorted(Comparator.comparing((ServiceLine l) -> l.event().getStartAt()))
+                .toList();
+        return new ServiceRecord(volunteer, lines,
+                lines.stream().map(ServiceLine::hours).reduce(Money.ZERO, BigDecimal::add));
     }
 
     public BigDecimal totalHours(long volunteerId) {

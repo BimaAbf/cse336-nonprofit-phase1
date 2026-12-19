@@ -8,6 +8,7 @@ import nonprofit.model.EventRegistration;
 import nonprofit.model.Volunteer;
 import nonprofit.model.VolunteerAssignment;
 import nonprofit.model.repository.LookupTable;
+import nonprofit.view.DocumentView;
 import nonprofit.view.EventView;
 
 /** Event Management controller: event page, registration/ticketing, attendance, matching, hours. */
@@ -21,6 +22,8 @@ public final class EventController {
 
     public void register(Router router) {
         router.get("/events/{id}", this::detail);
+        router.get("/events/{id}/attendance-report",
+                r -> Response.html(DocumentView.render(app.documents.attendanceReport(r.id("id")), "/events/" + r.id("id"))));
         router.post("/events/{id}/state/{action}", r -> {
             Event event = app.events.changeState(r.id("id"), r.pathParam("action"));
             return Response.redirect("/events/" + event.getId(),

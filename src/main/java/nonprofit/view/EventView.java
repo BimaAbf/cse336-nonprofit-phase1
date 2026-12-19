@@ -35,7 +35,8 @@ public final class EventView {
         return Layout.page(request, e.getTitle(), """
                 <h1>%s</h1>
                 <p class="subtitle">%s - %s (%s) - %s %s</p>
-                <div class="toolbar"><a class="btn secondary" href="/records/events/%d/edit">Edit event</a> %s
+                <div class="toolbar"><a class="btn secondary" href="/records/events/%d/edit">Edit event</a>
+                  <a class="btn secondary" href="/events/%d/attendance-report">Attendance report</a> %s
                   <span class="hint">Changing the date, place or status notifies attendees and assigned volunteers (Observer: <code>EventUpdated</code>).</span></div>
                 %s
                 <div class="panel"><dl class="facts">
@@ -54,7 +55,7 @@ public final class EventView {
                   </div>
                 </div>
                 """.formatted(esc(e.getTitle()), esc(d.eventType()), esc(e.startText()), e.weekday(), esc(e.getLocation()),
-                Html.badge(e.getStatus()), e.getId(), transitions(e), stateNote(e), d.registrations().size(), e.getCapacity(),
+                Html.badge(e.getStatus()), e.getId(), e.getId(), transitions(e), stateNote(e), d.registrations().size(), e.getCapacity(),
                 e.getTicketPrice().signum() > 0 ? Html.money(e.getTicketPrice()) : "Free", skills,
                 esc(e.getDescription().isBlank() ? "-" : e.getDescription()), registrationForm(e),
                 registrations(e, d.registrations()), assignments(d), suggestions(d)));

@@ -22,6 +22,7 @@ import nonprofit.model.repository.DataStore;
 import nonprofit.model.service.BeneficiaryService;
 import nonprofit.model.service.CommunicationService;
 import nonprofit.model.service.DashboardService;
+import nonprofit.model.service.DocumentService;
 import nonprofit.model.service.DonationService;
 import nonprofit.model.service.EventService;
 import nonprofit.model.service.LookupService;
@@ -55,6 +56,7 @@ public final class App {
     public final LookupService lookups;
     public final RecordService records;
     public final DashboardService dashboard;
+    public final DocumentService documents;
 
     public App(Path dataDir) {
         store = DataStore.open(dataDir.resolve("nonprofit.dat"));
@@ -71,6 +73,7 @@ public final class App {
         lookups = new LookupService(store, bus);
         records = new RecordService(store, bus);
         dashboard = new DashboardService(store, counters);
+        documents = new DocumentService(donations, volunteers, events);
     }
 
     public Router router() {
