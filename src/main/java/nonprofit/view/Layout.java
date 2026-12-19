@@ -27,7 +27,7 @@ public final class Layout {
             new Link("Volunteers & events", "Events", "/records/events", "/events"),
             new Link("Beneficiaries", "Beneficiaries", "/records/beneficiaries", "/beneficiaries/", Permission.VIEW_PRIVATE),
             new Link("Beneficiaries", "Impact", "/impact", "/impact"),
-            new Link("Communication", "Messages to people", "/communication", "/communication", Permission.VIEW_PRIVATE),
+            new Link("Communication", "Messages", "/communication", "/communication", Permission.VIEW_PRIVATE),
             new Link("Admin", "Look-up tables", "/admin/lookups", "/admin/lookups"),
             new Link("Admin", "Action history", "/admin/history", "/admin/history"),
             new Link("Admin", "Users and roles", "/admin/users", "/admin/users", Permission.ADMINISTER),

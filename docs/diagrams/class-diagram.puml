@@ -1,0 +1,315 @@
+@startuml class-diagram
+title Non-profit management system - class diagram (one package per pattern)
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "mvc  (controller + view)" {
+class "FrontController" as FC {
+  +handle(exchange)
+}
+
+class "Router" as RT {
+  +get(path, handler)
+  +dispatch(request): Response
+}
+
+class "DonationController" as DC {
+  +register(router)
+}
+
+class "DonationViews" as DV {
+  +list(request, ...): String
+  +form(request, ...): String
+}
+
+}
+
+package "proxy" {
+class "SecuredFacadeProxy" as SP {
+  -real: NonProfitFacade
+  -user: User
+  -require(permission, what)
+}
+
+}
+
+package "facade" {
+interface "NonProfitFacade" as NF {
+  +recordDonation(donation): Donation
+  +changeEventState(eventId, action)
+  +undoLastAction(): String
+}
+
+class "NonProfitFacadeImpl" as FI {
+  +recordDonation(donation): Donation
+  +undoLastAction(): String
+}
+
+}
+
+package "command" {
+class "CommandInvoker" as CI {
+  +run(command): Command
+  +undoLast(): String
+}
+
+interface "Command" as CM {
+  +execute()
+  +undo()
+  +description(): String
+}
+
+class "DeleteDonationCommand" as DD {
+  +execute()
+  +undo()
+}
+
+class "MacroCommand" as MC {
+  -commands: List<Command>
+  +execute()
+  +undo()
+}
+
+}
+
+package "model.service" {
+class "DocumentService" as DOC {
+  +receipt(donationId): PrintedDocument
+}
+
+class "CommunicationService" as CS {
+  +send(recipient, topic, subject, body)
+}
+
+class "EventService" as ES {
+  +changeState(eventId, action): Event
+  +register(eventId, name, ...)
+}
+
+class "DonationService" as DS {
+  +record(donation): Donation
+  +deductionFor(donation): Deduction
+  +delete(donationId)
+}
+
+}
+
+package "singleton" {
+class "Configuration" as CF {
+  -instance: Configuration {static}
+  +getInstance(): Configuration {static}
+  +get(key): String
+}
+
+}
+
+package "template" {
+abstract class "DocumentTemplate" as DT {
+  +generate(): PrintedDocument {final}
+  #addBody(document) {abstract}
+}
+
+class "DonationReceiptDocument" as DR {
+  #addBody(document)
+}
+
+class "TaxStatementDocument" as TS {
+  #addBody(document)
+}
+
+}
+
+package "decorator" {
+interface "Message" as MS {
+  +render(): RenderedMessage
+}
+
+class "TextMessage" as TM {
+  +render()
+}
+
+abstract class "MessageDecorator" as MD {
+  -wrapped: Message
+  #decorate(inner)
+}
+
+class "SignatureDecorator" as SD {
+  #decorate(inner)
+}
+
+class "BrandingDecorator" as BD {
+  #decorate(inner)
+}
+
+}
+
+package "state" {
+class "Event" as EV {
+  +state(): EventState
+  +changeState(next)
+  +complete()
+}
+
+interface "EventState" as ST {
+  +open(event)
+  +complete(event)
+  +canRegister(): boolean
+}
+
+class "PlannedState" as PS {
+  +open(event)
+}
+
+class "OpenState" as OS {
+  +complete(event)
+}
+
+}
+
+package "observer" {
+class "EventBus" as EB {
+  +subscribe(type, observer)
+  +publish(event)
+}
+
+interface "Observer" as OB {
+  +update(event)
+}
+
+class "AuditLogObserver" as AL {
+  +update(event)
+}
+
+class "DashboardCounters" as DCO {
+  +update(event)
+}
+
+}
+
+package "strategy" {
+interface "TaxDeductionStrategy" as TX {
+  +calculate(donation): Deduction
+}
+
+class "FullDeductionStrategy" as FD {
+  +calculate(donation)
+}
+
+class "BenefitAdjustedStrategy" as BA {
+  +calculate(donation)
+}
+
+}
+
+package "adapter" {
+interface "PaymentGateway" as PG {
+  +charge(amount, currency, note)
+}
+
+class "NilePayAdapter" as NA {
+  -sdk: NilePaySdk
+  +charge(...)
+}
+
+class "PyramidCardAdapter" as PA {
+  -api: PyramidCardApi
+  +charge(...)
+}
+
+class "NilePaySdk" as NS {
+  +authorize(...): NilePayResponse
+}
+
+class "PyramidCardApi" as PC {
+  +pay(fields): String
+}
+
+}
+
+package "factory" {
+class "DonationMethodFactory" as DMF {
+  +create(processor): DonationMethod
+}
+
+abstract class "DonationMethod" as DM {
+  +process(donation)
+}
+
+class "OnlineDonationMethod" as OD {
+  -gateway: PaymentGateway
+  +process(donation)
+}
+
+class "PledgeDonationMethod" as PD {
+  +process(donation)
+}
+
+}
+
+note as KEY
+How to read this diagram
+Each frame is one package; every pattern has its own
+package under nonprofit.patterns (mvc = controller + view).
+
+solid line, open arrow     association (has a field)
+dashed line, open arrow    dependency (creates / calls)
+solid line, triangle       extends a class
+dashed line, triangle      implements an interface
+hollow diamond             aggregation (uses many methods)
+
+A request: FrontController -> Router -> controller ->
+SecuredFacadeProxy (checks the role) -> NonProfitFacadeImpl
+-> services / commands -> pattern classes.
+EventBus is also a Singleton (getInstance()).
+end note
+
+FC --> RT : dispatch
+DC ..> RT : routes
+DC ..> DV : render
+DC --> NF : uses
+NF <|.. SP
+NF <|.. FI
+SP --> NF : real
+FI o--> DOC
+FI o--> CS
+FI o--> ES
+FI o--> DS
+FI --> CI : commands
+CI --> CM : history *
+CM <|.. DD
+CM <|.. MC
+MC --> "*" CM
+DD --> DS : receiver
+DS ..> CF : settings
+DOC ..> DT : creates
+DT <|-- DR
+DT <|-- TS
+CS ..> MS : render()
+MS <|.. TM
+MS <|.. MD
+MD --> MS : wraps
+MD <|-- SD
+MD <|-- BD
+ES --> EV
+EV --> ST : state
+ST <|.. PS
+ST <|.. OS
+ES --> EB : publish
+DS --> EB
+EB --> "*" OB
+OB <|.. AL
+OB <|.. DCO
+DS ..> TX : forRule()
+TX <|.. FD
+TX <|.. BA
+DS --> DMF : methods
+DMF ..> DM : creates
+DM <|-- OD
+DM <|-- PD
+OD --> PG : gateway
+PG <|.. NA
+PG <|.. PA
+NA --> NS : adaptee
+PA --> PC : adaptee
+
+@enduml

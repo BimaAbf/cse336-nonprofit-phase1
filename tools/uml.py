@@ -68,6 +68,15 @@ class Rel:
             self.dst_t = 0.5
 
 
+@dataclass
+class Frame:
+    """A package drawn as a labelled rectangle around some boxes (size worked out from the boxes)."""
+    label: str
+    keys: list
+    fill: str = "#f6f9fb"
+    pad: float = 16
+
+
 def nbsp(text):
     """Escape for SVG and keep indentation (browsers trim leading spaces in SVG text)."""
     return escape(text).replace(" ", "\u00a0")
@@ -78,10 +87,11 @@ COLORS = {"class": "#ffffff", "interface": "#eaf4f2", "abstract": "#f3f6fa",
 
 
 class Diagram:
-    def __init__(self, name, title, boxes, rels, width, height):
+    def __init__(self, name, title, boxes, rels, width, height, frames=()):
         self.name, self.title = name, title
         self.boxes = {b.key: b for b in boxes}
         self.rels = rels
+        self.frames = list(frames)
         # Grow the canvas if a box would be cut off at the right or bottom edge.
         self.width = max(width, int(max(b.x + b.w for b in boxes)) + 30)
         self.height = max(height, int(max(b.y + b.h for b in boxes)) + 30)
@@ -168,6 +178,8 @@ class Diagram:
                '</defs>',
                f'<rect width="{self.width}" height="{self.height}" fill="#ffffff"/>',
                f'<text x="20" y="30" font-size="18" font-weight="bold" fill="#0a4f48">{escape(self.title)}</text>']
+        for frame in self.frames:
+            out.append(self._frame_svg(frame))
         plan, position = self._anchors()
         labels = []
         for rel, s_side, d_side in plan:
@@ -202,6 +214,24 @@ class Diagram:
                        f'fill="{colour}">{escape(text)}</text>')
         out.append("</svg>")
         return "\n".join(out)
+
+    def frame_bounds(self, frame):
+        boxes = [self.boxes[k] for k in frame.keys]
+        x1 = min(b.x for b in boxes) - frame.pad
+        y1 = min(b.y for b in boxes) - frame.pad - 22
+        x2 = max(b.x + b.w for b in boxes) + frame.pad
+        y2 = max(b.y + b.h for b in boxes) + frame.pad
+        return x1, y1, x2 - x1, y2 - y1
+
+    def _frame_svg(self, frame):
+        x, y, w, h = self.frame_bounds(frame)
+        tab = len(frame.label) * CHAR_W + 20
+        return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{frame.fill}" '
+                f'stroke="#8fa3b3" stroke-width="1.2" rx="6"/>'
+                f'<path d="M{x:.1f},{y + 22:.1f} L{x + tab:.1f},{y + 22:.1f} L{x + tab + 10:.1f},{y:.1f}" '
+                f'fill="none" stroke="#8fa3b3" stroke-width="1.2"/>'
+                f'<text x="{x + 10:.1f}" y="{y + 16:.1f}" font-weight="bold" fill="#0a4f48">'
+                f'{escape(frame.label)}</text>')
 
     @staticmethod
     def _label_segment(points):
@@ -245,7 +275,18 @@ class Diagram:
     def puml(self) -> str:
         lines = [f"@startuml {self.name}", f"title {self.title}", "skinparam classAttributeIconSize 0",
                  "hide empty members", ""]
-        for b in self.boxes.values():
+        framed = {k: f for f in self.frames for k in f.keys}
+        order = [b for f in self.frames for b in self.boxes.values() if b.key in f.keys]
+        order += [b for b in self.boxes.values() if b.key not in framed]
+        current = None
+        for b in order:
+            frame = framed.get(b.key)
+            if frame is not current:
+                if current is not None:
+                    lines += ["}", ""]
+                if frame is not None:
+                    lines.append(f'package "{frame.label}" {{')
+                current = frame
             if b.kind == "note":
                 lines += [f'note as {b.key}', b.name, *b.attrs, "end note", ""]
                 continue
@@ -259,6 +300,8 @@ class Diagram:
             lines.append(f'{keyword} "{b.name}" as {b.key}{stereo} {{')
             lines += [f"  {a.replace('+ ', '+').replace('- ', '-').replace('# ', '#')}" for a in b.attrs]
             lines += [f"  {m.replace('+ ', '+').replace('- ', '-').replace('# ', '#')}" for m in b.methods]
+            lines += ["}", ""]
+        if current is not None:
             lines += ["}", ""]
         arrows = {"extends": "<|--", "implements": "<|..", "assoc": "-->", "depends": "..>",
                   "composes": "*-->", "aggregates": "o-->"}
