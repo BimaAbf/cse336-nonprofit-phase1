@@ -51,10 +51,11 @@ public class VolunteerService {
     }
 
     public VolunteerAssignment assign(long eventId, long volunteerId, String strategyKey) {
+        Event event = store.events().get(eventId);
+        event.requireVolunteerAssignment();
         if (assignmentsForEvent(eventId).stream().anyMatch(a -> a.getVolunteerId() == volunteerId)) {
             throw new DomainException("This volunteer is already assigned to the event.");
         }
-        Event event = store.events().get(eventId);
         Volunteer volunteer = store.volunteers().get(volunteerId);
         MatchingStrategy strategy = strategy(strategyKey);
         BigDecimal score = strategy.score(volunteer, event).value();
@@ -70,6 +71,7 @@ public class VolunteerService {
             throw new DomainException("Hours must be between 0 and 24 for one event.");
         }
         VolunteerAssignment assignment = store.assignments().get(assignmentId);
+        store.events().get(assignment.getEventId()).requireHoursLogging();
         assignment.setHours(hours);
         store.assignments().update(assignment);
         bus.publish(new Events.HoursLogged(assignmentId, assignment.getVolunteerId(), hours));

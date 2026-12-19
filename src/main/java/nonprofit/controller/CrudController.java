@@ -75,6 +75,9 @@ public final class CrudController {
     private static List<String> bind(EntitySpec spec, Request request, Editable target) {
         List<String> errors = new ArrayList<>();
         for (FieldSpec field : spec.fields()) {
+            if (field.kind() == FieldSpec.Kind.READONLY) {
+                continue;
+            }
             String value = field.multiValued() ? String.join(",", request.params(field.name()))
                     : field.kind() == FieldSpec.Kind.CHECKBOX ? String.valueOf(request.has(field.name()))
                     : request.param(field.name()).trim();

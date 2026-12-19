@@ -11,7 +11,8 @@ import nonprofit.model.repository.LookupTable;
 public record FieldSpec(String name, String label, Kind kind, boolean required,
                         LookupTable lookup, boolean storesCode, Map<String, String> choices) {
 
-    public enum Kind { TEXT, EMAIL, TEXTAREA, NUMBER, MONEY, DATETIME, SELECT, MULTI, DAYS, CHECKBOX }
+    /** READONLY: shown on the form but never posted (e.g. an event's state, changed by actions). */
+    public enum Kind { TEXT, EMAIL, TEXTAREA, NUMBER, MONEY, DATETIME, SELECT, MULTI, DAYS, CHECKBOX, READONLY }
 
     public static FieldSpec text(String name, String label, boolean required) {
         return new FieldSpec(name, label, Kind.TEXT, required, null, false, Map.of());
@@ -33,6 +34,11 @@ public record FieldSpec(String name, String label, Kind kind, boolean required,
     /** A select filled from a look-up table that stores the row code (e.g. a channel code). */
     public static FieldSpec lookupCode(String name, String label, LookupTable table) {
         return new FieldSpec(name, label, Kind.SELECT, false, table, true, Map.of());
+    }
+
+    /** A field shown with its label but changed elsewhere, never by the form. */
+    public static FieldSpec readOnly(String name, String label, Map<String, String> choices) {
+        return new FieldSpec(name, label, Kind.READONLY, false, null, false, choices);
     }
 
     public boolean multiValued() {

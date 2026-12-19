@@ -34,7 +34,7 @@ public class DashboardService {
     public Summary summary() {
         int year = LocalDate.now().getYear();
         List<Donation> donations = store.donations().all();
-        List<Event> upcoming = store.events().where(e -> (e.getStatus().equals("Planned") || e.isOpen())
+        List<Event> upcoming = store.events().where(e -> e.state().isUpcoming()
                         && e.getStartAt() != null && !e.getStartAt().toLocalDate().isBefore(LocalDate.now()))
                 .stream().sorted(Comparator.comparing(Event::getStartAt)).limit(5).toList();
         return new Summary(

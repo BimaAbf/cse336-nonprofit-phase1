@@ -3,14 +3,14 @@ package nonprofit;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
-/** All tests: one class per Phase 1 pattern, plus MVC/smoke and look-up table CRUD. */
+/** All tests: one class per pattern (Phase 1 and 2), plus MVC/smoke and look-up table CRUD. */
 public final class AllTests {
 
     private AllTests() {
     }
 
     public static Test suite() {
-        TestSuite suite = new TestSuite("CSE336 Non-profit - Phase 1");
+        TestSuite suite = new TestSuite("CSE336 Non-profit - Phase 1 and 2");
         suite.addTestSuite(SingletonTest.class);
         suite.addTestSuite(ObserverTest.class);
         suite.addTestSuite(StrategyTest.class);
@@ -18,6 +18,8 @@ public final class AllTests {
         suite.addTestSuite(FactoryTest.class);
         suite.addTestSuite(MvcSmokeTest.class);
         suite.addTestSuite(LookupCrudTest.class);
+        // Phase 2
+        suite.addTestSuite(StateTest.class);
         return suite;
     }
 }

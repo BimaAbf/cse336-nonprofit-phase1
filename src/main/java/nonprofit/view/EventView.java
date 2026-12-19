@@ -10,6 +10,7 @@ import nonprofit.controller.Request;
 import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.VolunteerAssignment;
+import nonprofit.patterns.state.EventState;
 import nonprofit.patterns.strategy.matching.MatchingStrategy;
 import nonprofit.patterns.strategy.matching.VolunteerMatcher;
 
@@ -34,8 +35,9 @@ public final class EventView {
         return Layout.page(request, e.getTitle(), """
                 <h1>%s</h1>
                 <p class="subtitle">%s - %s (%s) - %s %s</p>
-                <div class="toolbar"><a class="btn secondary" href="/records/events/%d/edit">Edit event</a>
+                <div class="toolbar"><a class="btn secondary" href="/records/events/%d/edit">Edit event</a> %s
                   <span class="hint">Changing the date, place or status notifies attendees and assigned volunteers (Observer: <code>EventUpdated</code>).</span></div>
+                %s
                 <div class="panel"><dl class="facts">
                   <dt>Capacity</dt><dd>%d / %d seats taken</dd>
                   <dt>Ticket price</dt><dd>%s</dd>
@@ -52,15 +54,36 @@ public final class EventView {
                   </div>
                 </div>
                 """.formatted(esc(e.getTitle()), esc(d.eventType()), esc(e.startText()), e.weekday(), esc(e.getLocation()),
-                Html.badge(e.getStatus()), e.getId(), d.registrations().size(), e.getCapacity(),
+                Html.badge(e.getStatus()), e.getId(), transitions(e), stateNote(e), d.registrations().size(), e.getCapacity(),
                 e.getTicketPrice().signum() > 0 ? Html.money(e.getTicketPrice()) : "Free", skills,
                 esc(e.getDescription().isBlank() ? "-" : e.getDescription()), registrationForm(e),
-                registrations(d.registrations()), assignments(d), suggestions(d)));
+                registrations(e, d.registrations()), assignments(d), suggestions(d)));
+    }
+
+    /** One button per transition the current state allows (State pattern). */
+    private static String transitions(Event e) {
+        return e.state().transitions().stream()
+                .map(t -> Html.postButton("/events/" + e.getId() + "/state/" + t.action(), t.label(),
+                        "cancel".equals(t.action()) ? "danger" : "", "cancel".equals(t.action())
+                                ? "Cancel this event? Attendees and volunteers will be told." : ""))
+                .collect(Collectors.joining(" "));
+    }
+
+    private static String stateNote(Event e) {
+        EventState s = e.state();
+        return Html.patternNote("State: this event is in <code>" + s.getClass().getSimpleName() + "</code>. "
+                + "Registration " + allowed(s.canRegister()) + ", check-in " + allowed(s.canCheckIn())
+                + ", volunteer assignment " + allowed(s.canAssignVolunteers()) + ", hours "
+                + allowed(s.canLogHours()) + ".");
+    }
+
+    private static String allowed(boolean yes) {
+        return yes ? "<strong>allowed</strong>" : "not allowed";
     }
 
     private static String registrationForm(Event e) {
-        if (!e.isOpen()) {
-            return "<p class=\"hint\">Registration is only possible while the event status is \"Open\".</p>";
+        if (!e.state().canRegister()) {
+            return "<p class=\"hint\">Registration is only possible while the event is open for registration.</p>";
         }
         return """
                 <form method="post" action="/events/%d/register" class="stacked panel">
@@ -71,28 +94,33 @@ public final class EventView {
                 </form>""".formatted(e.getId());
     }
 
-    private static String registrations(List<EventRegistration> registrations) {
+    private static String registrations(Event e, List<EventRegistration> registrations) {
+        boolean checkIn = e.state().canCheckIn();
         return Html.rows(registrations, r -> "<tr><td>" + esc(r.getAttendeeName()) + "<br><span class=\"hint\">"
                 + esc(r.getAttendeeEmail().isBlank() ? r.getAttendeePhone() : r.getAttendeeEmail())
                 + "</span></td><td><code>" + esc(r.getTicketCode()) + "</code></td><td>"
-                + "<form class=\"inline-form\" method=\"post\" action=\"/registrations/" + r.getId() + "/attendance\">"
+                + (!checkIn ? Html.yesNo(r.isAttended())
+                : "<form class=\"inline-form\" method=\"post\" action=\"/registrations/" + r.getId() + "/attendance\">"
                 + "<input type=\"hidden\" name=\"attended\" value=\"" + (r.isAttended() ? "false" : "true") + "\">"
                 + Html.yesNo(r.isAttended()) + " <button class=\"small secondary\">"
-                + (r.isAttended() ? "Undo" : "Check in") + "</button></form></td></tr>", 3, "No registrations yet.");
+                + (r.isAttended() ? "Undo" : "Check in") + "</button></form>") + "</td></tr>", 3, "No registrations yet.");
     }
 
     private static String assignments(Data d) {
+        boolean hours = d.event().state().canLogHours();
         return Html.rows(d.assignments(), a -> "<tr><td><a href=\"/volunteers/" + a.getVolunteerId() + "\">"
                 + esc(d.volunteerNames().get(a.getVolunteerId())) + "</a></td><td>" + esc(a.getMatchStrategy())
-                + "</td><td class=\"num\">" + a.getMatchScore() + "</td><td><form class=\"inline-form\" method=\"post\" "
+                + "</td><td class=\"num\">" + a.getMatchScore() + "</td><td>"
+                + (!hours ? (a.getHours().signum() > 0 ? a.getHours().toPlainString() : "-")
+                : "<form class=\"inline-form\" method=\"post\" "
                 + "action=\"/assignments/" + a.getId() + "/hours\"><input type=\"number\" step=\"0.5\" min=\"0.5\" "
                 + "max=\"24\" name=\"hours\" value=\"" + (a.getHours().signum() > 0 ? a.getHours() : "")
-                + "\"> <button class=\"small secondary\">Save</button></form></td></tr>", 4, "Nobody assigned yet.");
+                + "\"> <button class=\"small secondary\">Save</button></form>") + "</td></tr>", 4, "Nobody assigned yet.");
     }
 
     private static String suggestions(Data d) {
         Event e = d.event();
-        if (!(e.isOpen() || "Planned".equals(e.getStatus()))) {
+        if (!e.state().canAssignVolunteers()) {
             return "";
         }
         String options = VolunteerMatcher.STRATEGIES.values().stream()

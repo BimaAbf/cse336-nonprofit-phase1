@@ -20,6 +20,7 @@ import nonprofit.model.Donor;
 import nonprofit.model.Event;
 import nonprofit.model.Volunteer;
 import nonprofit.model.repository.LookupTable;
+import nonprofit.patterns.state.EventStates;
 
 /** Form and list descriptions of the four entities edited through the generic CRUD pages. */
 public final class EntitySpecs {
@@ -27,8 +28,8 @@ public final class EntitySpecs {
     public static final Map<String, String> LANGUAGES = ordered("en", "English", "ar", "Arabic");
     public static final Map<String, String> WEEK_DAYS = ordered("Sat", "Saturday", "Sun", "Sunday",
             "Mon", "Monday", "Tue", "Tuesday", "Wed", "Wednesday", "Thu", "Thursday", "Fri", "Friday");
-    public static final Map<String, String> EVENT_STATUSES = ordered("Planned", "Planned",
-            "Open", "Open for registration", "Completed", "Completed", "Cancelled", "Cancelled");
+    /** The event states (State pattern); the status is changed with the buttons on the event page. */
+    public static final Map<String, String> EVENT_STATUSES = EventStates.labels();
 
     public static final EntitySpec DONORS = new EntitySpec("donors", "Donors", "Donor", List.of(
             FieldSpec.text("full_name", "Full name", true),
@@ -64,7 +65,7 @@ public final class EntitySpecs {
     public static final EntitySpec EVENTS = new EntitySpec("events", "Events", "Event", List.of(
             FieldSpec.text("title", "Title", true),
             FieldSpec.lookup("event_type_id", "Event type", SELECT, true, LookupTable.EVENT_TYPES),
-            FieldSpec.choice("status", "Status", EVENT_STATUSES),
+            FieldSpec.readOnly("status", "Status", EVENT_STATUSES),
             new FieldSpec("start_at", "Starts at", DATETIME, true, null, false, Map.of()),
             FieldSpec.text("location", "Location", false),
             FieldSpec.of("capacity", "Capacity (seats)", NUMBER),

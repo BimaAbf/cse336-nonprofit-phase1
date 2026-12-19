@@ -8,9 +8,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import nonprofit.core.DomainException;
 import nonprofit.core.Money;
+import nonprofit.patterns.state.EventState;
+import nonprofit.patterns.state.EventStates;
 
-/** A fundraiser, workshop or outreach activity. Status: Planned, Open, Completed, Cancelled. */
+/**
+ * A fundraiser, workshop or outreach activity.
+ * PATTERN: State | ROLE: Context. The event delegates every lifecycle action (open, postpone,
+ * complete, cancel) and every "is this allowed now?" question to its current EventState object.
+ * Only the state's name is stored, so saved data stays a simple text value.
+ */
 public class Event extends Entity implements Editable {
 
     private static final long serialVersionUID = 1L;
@@ -28,7 +36,45 @@ public class Event extends Entity implements Editable {
     public String getTitle() { return title; }
     public long getEventTypeId() { return eventTypeId; }
     public String getStatus() { return status; }
-    public boolean isOpen() { return "Open".equals(status); }
+    public boolean isOpen() { return state() == EventStates.OPEN; }
+
+    // ---------------------------------------------------------------- State pattern: Context
+    /** The current state object, found from the stored state name. */
+    public EventState state() {
+        return EventStates.of(status);
+    }
+
+    /** Called by the state objects when they move the event on (and by undo to restore one). */
+    public void changeState(EventState next) {
+        this.status = next.name();
+    }
+
+    public void open() { state().open(this); }
+    public void postpone() { state().postpone(this); }
+    public void complete() { state().complete(this); }
+    public void cancel() { state().cancel(this); }
+
+    public void requireRegistrationOpen() {
+        require(state().canRegister(), "Registration is closed");
+    }
+
+    public void requireCheckIn() {
+        require(state().canCheckIn(), "Attendance cannot be recorded");
+    }
+
+    public void requireVolunteerAssignment() {
+        require(state().canAssignVolunteers(), "Volunteers cannot be assigned");
+    }
+
+    public void requireHoursLogging() {
+        require(state().canLogHours(), "Hours cannot be logged yet");
+    }
+
+    private void require(boolean allowed, String what) {
+        if (!allowed) {
+            throw new DomainException(what + ": the event is '" + state().label() + "'.");
+        }
+    }
     public LocalDateTime getStartAt() { return startAt; }
     public String getLocation() { return location; }
     public int getCapacity() { return capacity; }
@@ -66,7 +112,7 @@ public class Event extends Entity implements Editable {
         switch (field) {
             case "title" -> title = Fields.text(value);
             case "event_type_id" -> eventTypeId = Fields.id(value);
-            case "status" -> status = Fields.text(value);
+            case "status" -> status = EventStates.of(Fields.text(value)).name();
             case "start_at" -> startAt = parseDateTime(value);
             case "location" -> location = Fields.text(value);
             case "capacity" -> capacity = Fields.number(value);

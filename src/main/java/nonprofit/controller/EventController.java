@@ -21,6 +21,11 @@ public final class EventController {
 
     public void register(Router router) {
         router.get("/events/{id}", this::detail);
+        router.post("/events/{id}/state/{action}", r -> {
+            Event event = app.events.changeState(r.id("id"), r.pathParam("action"));
+            return Response.redirect("/events/" + event.getId(),
+                    "The event is now '" + event.state().label() + "'.", "success");
+        });
         router.post("/events/{id}/register", r -> {
             app.events.register(r.id("id"), r.param("attendee_name"), r.param("attendee_email"), r.param("attendee_phone"));
             return Response.redirect("/events/" + r.id("id"), "Attendee registered and ticket confirmation sent.", "success");

@@ -86,7 +86,7 @@ public final class CrudViews {
             case CHECKBOX -> Boolean.parseBoolean(value) ? "Yes" : "No";
             case MULTI -> Arrays.stream(value.split(",")).filter(v -> !v.isBlank())
                     .map(v -> labels.getOrDefault(v, v)).collect(Collectors.joining(", "));
-            case SELECT -> labels.getOrDefault(value, value);
+            case SELECT, READONLY -> labels.getOrDefault(value, value);
             case DATETIME -> value.replace('T', ' ');
             default -> value;
         };
@@ -99,6 +99,9 @@ public final class CrudViews {
             case CHECKBOX -> "<div class=\"check-row\"><label class=\"inline\"><input type=\"checkbox\" name=\""
                     + f.name() + "\"" + (Boolean.parseBoolean(value) ? " checked" : "") + "> " + esc(f.label())
                     + "</label></div>";
+            case READONLY -> label + "<p class=\"readonly\">" + Html.badge(value) + " <span class=\"hint\">"
+                    + esc(choices.getOrDefault(value, value)) + " - changed with the actions on the record's own page."
+                    + "</span></p>";
             case TEXTAREA -> label + "<textarea id=\"" + f.name() + "\" name=\"" + f.name() + "\">" + esc(value) + "</textarea>";
             case SELECT -> label + "<select id=\"" + f.name() + "\" name=\"" + f.name() + "\"" + required + ">"
                     + (f.lookup() != null ? "<option value=\"\">-- choose --</option>" : "")
