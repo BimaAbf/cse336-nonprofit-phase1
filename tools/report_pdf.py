@@ -133,12 +133,15 @@ def main():
     chrome = next((p for p in CHROME_PATHS if p.exists()), None)
     if chrome is None:
         raise SystemExit("Chrome or Edge is needed to print the PDF")
+    before = TARGET.stat().st_mtime if TARGET.exists() else None
     with tempfile.TemporaryDirectory() as tmp:
         page_file = Path(tmp) / "report.html"
         page_file.write_text(page, encoding="utf-8")
         subprocess.run([str(chrome), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                         "--allow-file-access-from-files", f"--print-to-pdf={TARGET}", page_file.as_uri()],
                        check=True, capture_output=True)
+    if not TARGET.exists() or TARGET.stat().st_mtime == before:
+        raise SystemExit(f"could not write {TARGET} - is it open in a PDF viewer? Close it and run again.")
     print("wrote", TARGET)
 
 
