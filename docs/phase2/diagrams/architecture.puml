@@ -1,0 +1,69 @@
+@startuml architecture
+title Phase 2 architecture - request flow through the Proxy and the Facade
+skinparam classAttributeIconSize 0
+hide empty members
+
+note as Browser
+Browser
+admin pages
+session cookie
+end note
+
+class "FrontController" as Front <<MVC front controller>> {
+  +handle(HttpExchange)
+    sign-in check, Request.user
+}
+
+class "Router" as Router {
+  +dispatch(Request): Response
+    403 / 404 / error flash
+}
+
+package "Controllers  nonprofit.controller" as Controllers {
+  class "Auth, Dashboard, Crud, Donation, Event," as Controllers_0
+  class "Volunteer, Beneficiary, Communication," as Controllers_1
+  class "Lookup, History, Users, Admin" as Controllers_2
+}
+
+package "Views  nonprofit.view" as Views {
+  class "Layout, CrudViews, EventView," as Views_0
+  class "DocumentView, HistoryView, UsersView," as Views_1
+  class "AuditView, SystemView ..." as Views_2
+}
+
+class "SecuredFacadeProxy" as Proxy <<Proxy>> {
+  role check, then pass on
+}
+
+class "NonProfitFacadeImpl" as Facade <<Facade>> {
+  page-level operations
+}
+
+package "Services  nonprofit.model.service" as Services {
+  class "Donation, Event, Volunteer, Beneficiary," as Services_0
+  class "Communication, Document, Lookup, Record," as Services_1
+  class "Dashboard, User" as Services_2
+}
+
+package "Patterns  nonprofit.patterns" as Patterns {
+  class "Phase 1: strategy, observer, decorator," as Patterns_0
+  class "factory, singleton" as Patterns_1
+  class "Phase 2: state, template, adapter," as Patterns_2
+  class "command, proxy  (+ facade)" as Patterns_3
+}
+
+class "DataStore" as Store {
+  data/nonprofit.dat
+}
+
+Browser --> Front : HTTP
+Front --> Router : dispatch
+Router --> Controllers : handler
+Controllers ..> Views : render
+Controllers --> Proxy : FacadeSource
+Proxy --> Facade : real
+Facade --> Services : calls
+Facade --> Store
+Services ..> Patterns : use
+
+@enduml

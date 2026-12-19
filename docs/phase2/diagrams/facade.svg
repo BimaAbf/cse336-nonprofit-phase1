@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1060" viewBox="0 0 1300 1060" font-family="Consolas, 'Courier New', monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<defs><marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 z" fill="#fff" stroke="#333" stroke-width="1.3"/></marker><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#333" stroke="#333"/></marker><marker id="odiamond" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#333"/></marker></defs>
+<rect width="1300" height="1060" fill="#ffffff"/>
+<text x="20" y="30" font-size="18" font-weight="bold" fill="#0a4f48">Facade - one entry point for the controllers (nonprofit.facade)</text>
+<path d="M187.2,109.5 L288.6,109.5 L288.6,93.7 L390.0,93.7" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M187.2,239.5 L288.6,239.5 L288.6,117.3 L390.0,117.3" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M542.6,141.0 L542.6,195.5 L564.8,195.5 L564.8,250.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+<path d="M605.5,560.0 L605.5,500.0 L564.8,500.0 L564.8,440.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#tri)"/>
+<path d="M224.2,374.0 L307.1,374.0 L307.1,364.0 L390.0,364.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#tri)"/>
+<path d="M821.0,677.6 L910.5,677.6 L910.5,855.0 L1000.0,855.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)" marker-start="url(#odiamond)"/>
+<path d="M821.0,692.3 L910.5,692.3 L910.5,971.0 L1000.0,971.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)" marker-start="url(#odiamond)"/>
+<path d="M821.0,574.7 L910.5,574.7 L910.5,108.0 L1000.0,108.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M821.0,589.4 L910.5,589.4 L910.5,235.5 L1000.0,235.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M821.0,604.1 L910.5,604.1 L910.5,343.0 L1000.0,343.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M821.0,618.8 L910.5,618.8 L910.5,450.5 L1000.0,450.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M821.0,633.5 L910.5,633.5 L910.5,549.5 L1000.0,549.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M821.0,648.2 L1000.0,648.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M821.0,662.9 L910.5,662.9 L910.5,747.5 L1000.0,747.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="30" y="70" width="157.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="108.6" y="88" text-anchor="middle" font-size="12" fill="#5f6b7a">«Client»</text>
+<text x="108.6" y="105" text-anchor="middle" font-weight="bold">EventController</text>
+<line x1="30" y1="116" x2="187.2" y2="116" stroke="#2d3a45"/>
+<line x1="30" y1="124" x2="187.2" y2="124" stroke="#2d3a45"/>
+<text x="40" y="140">+ register(Router)</text>
+<rect x="30" y="200" width="157.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="108.6" y="218" text-anchor="middle" font-size="12" fill="#5f6b7a">«Client»</text>
+<text x="108.6" y="235" text-anchor="middle" font-weight="bold">DonationController</text>
+<line x1="30" y1="246" x2="187.2" y2="246" stroke="#2d3a45"/>
+<line x1="30" y1="254" x2="187.2" y2="254" stroke="#2d3a45"/>
+<text x="40" y="270">+ register(Router)</text>
+<rect x="30" y="470" width="260.8" height="124" fill="#fffbea" stroke="#2d3a45" stroke-width="1.4" rx="4" stroke-dasharray="5,3"/>
+<text x="160.4" y="488" text-anchor="middle" font-weight="bold">Seven more controllers</text>
+<line x1="30" y1="499" x2="290.8" y2="499" stroke="#2d3a45"/>
+<text x="40" y="515">Crud, Dashboard, Volunteer,</text>
+<text x="40" y="532">Beneficiary, Communication,</text>
+<text x="40" y="549">Lookup, History, Users, Admin</text>
+<text x="40" y="566">No controller imports a service,</text>
+<text x="40" y="583">the DataStore or a command.</text>
+<rect x="390" y="70" width="305.2" height="71" fill="#eaf4f2" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="542.6" y="88" text-anchor="middle" font-size="12" fill="#5f6b7a">«interface»</text>
+<text x="542.6" y="105" text-anchor="middle" font-weight="bold" font-style="italic">FacadeSource</text>
+<line x1="390" y1="116" x2="695.2" y2="116" stroke="#2d3a45"/>
+<text x="400" y="132">+ forRequest(Request): NonProfitFacade</text>
+<rect x="390" y="250" width="349.6" height="190" fill="#eaf4f2" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="564.8" y="268" text-anchor="middle" font-size="12" fill="#5f6b7a">«interface  (Facade)»</text>
+<text x="564.8" y="285" text-anchor="middle" font-weight="bold" font-style="italic">NonProfitFacade</text>
+<line x1="390" y1="296" x2="739.6" y2="296" stroke="#2d3a45"/>
+<text x="400" y="312">+ eventOverview(id, strategy): EventOverview</text>
+<text x="400" y="329">+ registerAttendee(...)</text>
+<text x="400" y="346">+ donorOverview(id): DonorOverview</text>
+<text x="400" y="363">+ recordDonation(Donation)</text>
+<text x="400" y="380">+ sendAnnouncement(audience, ...): Delivery</text>
+<text x="400" y="397">+ auditLog(action, search)</text>
+<text x="400" y="414">+ undoLastAction(): String</text>
+<text x="400" y="431">... about 50 page-level operations</text>
+<rect x="390" y="560" width="431.0" height="147" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="605.5" y="578" text-anchor="middle" font-size="12" fill="#5f6b7a">«Facade»</text>
+<text x="605.5" y="595" text-anchor="middle" font-weight="bold">NonProfitFacadeImpl</text>
+<line x1="390" y1="606" x2="821.0" y2="606" stroke="#2d3a45"/>
+<text x="400" y="622">- the subsystems below (passed in by App)</text>
+<line x1="390" y1="631" x2="821.0" y2="631" stroke="#2d3a45"/>
+<text x="400" y="647">+ eventOverview(...)  = EventService + VolunteerService</text>
+<text x="400" y="664">      + DataStore look-ups</text>
+<text x="400" y="681">+ checkInEveryone(...)  = MacroCommand</text>
+<text x="400" y="698">      run by CommandInvoker</text>
+<rect x="30" y="330" width="194.2" height="88" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="127.1" y="348" text-anchor="middle" font-size="12" fill="#5f6b7a">«Proxy (next diagram)»</text>
+<text x="127.1" y="365" text-anchor="middle" font-weight="bold">SecuredFacadeProxy</text>
+<line x1="30" y1="376" x2="224.2" y2="376" stroke="#2d3a45"/>
+<text x="40" y="392">- real: NonProfitFacade</text>
+<text x="40" y="409">- user: User</text>
+<rect x="1000" y="60" width="216.4" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1108.2" y="78" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1108.2" y="95" text-anchor="middle" font-weight="bold">EventService</text>
+<line x1="1000" y1="106" x2="1216.4" y2="106" stroke="#2d3a45"/>
+<line x1="1000" y1="114" x2="1216.4" y2="114" stroke="#2d3a45"/>
+<text x="1010" y="130">+ registrations(eventId)</text>
+<text x="1010" y="147">+ attendanceSheet(eventId)</text>
+<rect x="1000" y="196" width="231.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1115.6" y="214" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1115.6" y="231" text-anchor="middle" font-weight="bold">VolunteerService</text>
+<line x1="1000" y1="242" x2="1231.2" y2="242" stroke="#2d3a45"/>
+<line x1="1000" y1="250" x2="1231.2" y2="250" stroke="#2d3a45"/>
+<text x="1010" y="266">+ suggest(eventId, strategy)</text>
+<rect x="1000" y="295" width="201.6" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1100.8" y="313" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1100.8" y="330" text-anchor="middle" font-weight="bold">DonationService</text>
+<line x1="1000" y1="341" x2="1201.6" y2="341" stroke="#2d3a45"/>
+<line x1="1000" y1="349" x2="1201.6" y2="349" stroke="#2d3a45"/>
+<text x="1010" y="365">+ record(Donation)</text>
+<text x="1010" y="382">+ deductionFor(Donation)</text>
+<rect x="1000" y="411" width="157.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1078.6" y="429" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1078.6" y="446" text-anchor="middle" font-weight="bold">BeneficiaryService</text>
+<line x1="1000" y1="457" x2="1157.2" y2="457" stroke="#2d3a45"/>
+<line x1="1000" y1="465" x2="1157.2" y2="465" stroke="#2d3a45"/>
+<text x="1010" y="481">+ impactByNeed()</text>
+<rect x="1000" y="510" width="186.8" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1093.4" y="528" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1093.4" y="545" text-anchor="middle" font-weight="bold">CommunicationService</text>
+<line x1="1000" y1="556" x2="1186.8" y2="556" stroke="#2d3a45"/>
+<line x1="1000" y1="564" x2="1186.8" y2="564" stroke="#2d3a45"/>
+<text x="1010" y="580">+ send(recipient, ...)</text>
+<rect x="1000" y="609" width="179.4" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1089.7" y="627" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1089.7" y="644" text-anchor="middle" font-weight="bold">DocumentService</text>
+<line x1="1000" y1="655" x2="1179.4" y2="655" stroke="#2d3a45"/>
+<line x1="1000" y1="663" x2="1179.4" y2="663" stroke="#2d3a45"/>
+<text x="1010" y="679">+ receipt(donationId)</text>
+<rect x="1000" y="708" width="194.2" height="79" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1097.1" y="726" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1097.1" y="743" text-anchor="middle" font-weight="bold">UserService</text>
+<line x1="1000" y1="754" x2="1194.2" y2="754" stroke="#2d3a45"/>
+<line x1="1000" y1="762" x2="1194.2" y2="762" stroke="#2d3a45"/>
+<text x="1010" y="778">+ create(username, ...)</text>
+<rect x="1000" y="807" width="209.0" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1104.5" y="825" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1104.5" y="842" text-anchor="middle" font-weight="bold">DataStore</text>
+<line x1="1000" y1="853" x2="1209.0" y2="853" stroke="#2d3a45"/>
+<line x1="1000" y1="861" x2="1209.0" y2="861" stroke="#2d3a45"/>
+<text x="1010" y="877">+ donors(), events(), ...</text>
+<text x="1010" y="894">+ lookupNames(table)</text>
+<rect x="1000" y="923" width="127.6" height="96" fill="#ffffff" stroke="#2d3a45" stroke-width="1.4" rx="4"/>
+<text x="1063.8" y="941" text-anchor="middle" font-size="12" fill="#5f6b7a">«subsystem»</text>
+<text x="1063.8" y="958" text-anchor="middle" font-weight="bold">CommandInvoker</text>
+<line x1="1000" y1="969" x2="1127.6" y2="969" stroke="#2d3a45"/>
+<line x1="1000" y1="977" x2="1127.6" y2="977" stroke="#2d3a45"/>
+<text x="1010" y="993">+ run(Command)</text>
+<text x="1010" y="1010">+ undoLast()</text>
+<rect x="260.8" y="91.6" width="55.7" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="288.6" y="103.6" text-anchor="middle" font-size="12" fill="#0a4f48">facades</text>
+<rect x="368.6" y="76.7" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="376.0" y="88.7" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="368.6" y="100.3" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="376.0" y="112.3" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="525.9" y="185.5" width="55.7" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="553.7" y="197.5" text-anchor="middle" font-size="12" fill="#0a4f48">returns</text>
+<rect x="978.6" y="838.0" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="850.0" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="954.0" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="966.0" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="91.0" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="103.0" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="218.5" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="230.5" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="326.0" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="338.0" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="433.5" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="445.5" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="532.5" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="544.5" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="631.5" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="643.5" text-anchor="middle" font-size="12" fill="#555">1</text>
+<rect x="978.6" y="730.5" width="14.8" height="16" fill="#ffffff" fill-opacity="0.92" rx="3"/><text x="986.0" y="742.5" text-anchor="middle" font-size="12" fill="#555">1</text>
+</svg>

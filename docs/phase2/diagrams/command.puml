@@ -1,0 +1,107 @@
+@startuml command
+title Command - undoable actions and the action history (nonprofit.patterns.command)
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "NonProfitFacadeImpl" as Client <<Client>> {
+  +changeEventState(id, action)
+  +assignVolunteer(eventId, volunteerId, key)
+  +deleteDonation(id)
+  +checkInEveryone(eventId)
+  +sendEventReminder(eventId)
+  +undoLastAction(): String
+}
+
+class "CommandInvoker" as Invoker <<Invoker>> {
+  -history: Deque<Slot>  (last 100)
+  +run(Command): Command
+  +undoLast(): String
+  +nextUndo(): Optional<String>
+  +history(): List<HistoryEntry>
+}
+
+interface "Command" as Command {
+  +execute()
+  +undo()
+  +description(): String
+  +isUndoable(): boolean
+}
+
+class "MacroCommand" as Macro <<MacroCommand>> {
+  -commands: List<Command>
+  +execute()  all, rolls back on failure
+  +undo()  in reverse order
+}
+
+class "ChangeEventStateCommand" as State {
+  -eventId, action
+  -before: String
+  +execute()
+  +undo()  restoreState(before)
+}
+
+class "AssignVolunteerCommand" as Assign {
+  -assignment: VolunteerAssignment
+  +execute()
+  +undo()  unassign(id)
+}
+
+class "DeleteDonationCommand" as Delete {
+  -deleted: Donation (copy)
+  +execute()
+  +undo()  restore(copy)
+}
+
+class "SendEventReminderCommand" as Remind {
+  -log: List<Message>
+  +execute()
+  +isUndoable(): false
+}
+
+class "EventService" as Events <<Receiver>> {
+  +changeState(id, action)
+  +restoreState(id, status)
+}
+
+class "VolunteerService" as Volunteers <<Receiver>> {
+  +assign(eventId, volunteerId, key)
+  +unassign(assignmentId)
+}
+
+class "DonationService" as Donations <<Receiver>> {
+  +delete(id)
+  +restore(Donation)
+}
+
+class "CommunicationService" as Communication <<Receiver>> {
+  +sendEventReminder(eventId)
+}
+
+note as Note
+Six more ConcreteCommands
+RegisterAttendeeCommand
+SetAttendanceCommand
+LogHoursCommand
+MarkDonationReceivedCommand
+RecordDistributionCommand
+(each with execute() and undo())
+
+'Mark everyone present' =
+MacroCommand of SetAttendanceCommands
+end note
+
+Client --> "1" Invoker : run(new ...Command)
+Client ..> Command : creates
+Invoker o--> "*" Command : history
+Command <|.. Macro
+Macro o--> "1..*" Command : steps
+Command <|.. State
+Command <|.. Assign
+Command <|.. Delete
+Command <|.. Remind
+State --> "1" Events : receiver
+Assign --> "1" Volunteers : receiver
+Delete --> "1" Donations : receiver
+Remind --> "1" Communication : receiver
+
+@enduml
