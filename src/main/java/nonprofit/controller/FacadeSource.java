@@ -1,6 +1,6 @@
 package nonprofit.controller;
 
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 
 /**
  * Where a controller gets the NonProfitFacade for the request it is handling. Controllers know

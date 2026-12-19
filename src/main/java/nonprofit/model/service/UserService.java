@@ -12,7 +12,6 @@ import nonprofit.model.User;
 import nonprofit.model.repository.DataStore;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.Events;
-import nonprofit.security.PasswordHasher;
 
 /** User accounts: sign-in check, creation, roles, activation and password resets. */
 public class UserService {

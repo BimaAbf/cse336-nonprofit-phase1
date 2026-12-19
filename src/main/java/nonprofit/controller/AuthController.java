@@ -1,7 +1,7 @@
 package nonprofit.controller;
 
 import nonprofit.core.DomainException;
-import nonprofit.security.SessionManager;
+import nonprofit.model.service.SessionManager;
 import nonprofit.view.LoginView;
 
 /** Sign-in and sign-out. The only pages that work without a session. */

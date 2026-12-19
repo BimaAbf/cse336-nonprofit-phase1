@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import nonprofit.controller.Request;
-import nonprofit.facade.NonProfitFacade.AuditPage;
+import nonprofit.patterns.facade.NonProfitFacade.AuditPage;
 
 /** Admin page: the full audit log written by the AuditLogObserver, with filters. */
 public final class AuditView {

@@ -2,7 +2,7 @@ package nonprofit.controller;
 
 import java.util.List;
 
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.view.CommunicationView;
 
 /** Communication Module controller: send to a group, post on social media, see the log. */

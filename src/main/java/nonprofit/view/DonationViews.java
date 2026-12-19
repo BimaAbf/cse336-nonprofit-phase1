@@ -12,7 +12,7 @@ import nonprofit.model.Donation;
 import nonprofit.model.Donor;
 import nonprofit.model.LookupItem;
 import nonprofit.patterns.singleton.Configuration;
-import nonprofit.patterns.strategy.tax.Deduction;
+import nonprofit.patterns.strategy.Deduction;
 
 /** Donation pages: list, record form and donor page (printed documents: see DocumentView). */
 public final class DonationViews {

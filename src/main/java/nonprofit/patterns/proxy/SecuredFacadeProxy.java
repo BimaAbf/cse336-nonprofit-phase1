@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import nonprofit.core.AccessDeniedException;
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Donation;
 import nonprofit.model.Donor;
 import nonprofit.model.Entity;

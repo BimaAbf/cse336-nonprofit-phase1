@@ -12,17 +12,17 @@ import nonprofit.model.LookupItem;
 import nonprofit.model.Message;
 import nonprofit.model.Recipient;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.factory.channel.Channel;
-import nonprofit.patterns.factory.channel.ChannelFactory;
-import nonprofit.patterns.factory.channel.EmailChannel;
-import nonprofit.patterns.factory.channel.SmsChannel;
-import nonprofit.patterns.factory.donation.ChequeDonationMethod;
-import nonprofit.patterns.factory.donation.DonationMethodFactory;
-import nonprofit.patterns.factory.donation.InKindDonationMethod;
-import nonprofit.patterns.factory.donation.OfflineDonationMethod;
-import nonprofit.patterns.factory.donation.OnlineDonationMethod;
-import nonprofit.patterns.adapter.payment.PaymentGateways;
-import nonprofit.patterns.adapter.social.FacebookPageAdapter;
+import nonprofit.patterns.factory.Channel;
+import nonprofit.patterns.factory.ChannelFactory;
+import nonprofit.patterns.factory.EmailChannel;
+import nonprofit.patterns.factory.SmsChannel;
+import nonprofit.patterns.factory.ChequeDonationMethod;
+import nonprofit.patterns.factory.DonationMethodFactory;
+import nonprofit.patterns.factory.InKindDonationMethod;
+import nonprofit.patterns.factory.OfflineDonationMethod;
+import nonprofit.patterns.factory.OnlineDonationMethod;
+import nonprofit.patterns.adapter.PaymentGateways;
+import nonprofit.patterns.adapter.FacebookPageAdapter;
 import nonprofit.patterns.singleton.Configuration;
 
 /** Factory: objects are created from configuration keys, never by naming concrete classes. */

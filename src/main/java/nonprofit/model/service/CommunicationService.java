@@ -16,10 +16,10 @@ import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.patterns.decorator.RenderedMessage;
 import nonprofit.patterns.decorator.TextMessage;
-import nonprofit.patterns.factory.channel.Channel;
-import nonprofit.patterns.factory.channel.ChannelFactory;
+import nonprofit.patterns.factory.Channel;
+import nonprofit.patterns.factory.ChannelFactory;
 import nonprofit.patterns.singleton.Configuration;
-import nonprofit.patterns.strategy.communication.CommunicationStrategy;
+import nonprofit.patterns.strategy.CommunicationStrategy;
 
 /**
  * Communication Module. This class is the Context of the communication Strategy: it asks the

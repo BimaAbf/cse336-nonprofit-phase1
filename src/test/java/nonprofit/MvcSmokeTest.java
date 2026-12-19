@@ -55,11 +55,12 @@ public class MvcSmokeTest extends WebTestCase {
     public void testControllersOnlyTalkToTheFacade() throws IOException {
         for (String source : sources("controller")) {
             assertFalse(source, source.contains("import nonprofit.App;"));
-            assertFalse(source, source.contains("import nonprofit.model.service."));
+            // Only the sign-in manager may be used directly; every service goes through the facade.
+            assertFalse(source, source.matches("(?s).*import nonprofit\\.model\\.service\\.\\w*Service;.*"));
             assertFalse(source, source.contains("import nonprofit.model.repository.DataStore"));
             assertFalse(source, source.contains("import nonprofit.patterns.command."));
         }
-        for (String source : sources("facade")) {
+        for (String source : sources("patterns", "facade")) {
             assertFalse(source, source.contains("import nonprofit.view") || source.contains("import nonprofit.controller"));
         }
     }

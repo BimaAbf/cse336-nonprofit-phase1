@@ -3,7 +3,7 @@ package nonprofit;
 import java.util.List;
 
 import nonprofit.core.DomainException;
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Donor;
 import nonprofit.model.Entity;
 import nonprofit.model.spec.EntitySpecs;

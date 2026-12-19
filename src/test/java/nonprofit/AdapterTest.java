@@ -7,21 +7,21 @@ import nonprofit.core.DomainException;
 import nonprofit.model.Donation;
 import nonprofit.model.Message;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.adapter.payment.NilePayAdapter;
-import nonprofit.patterns.adapter.payment.PaymentGateway;
-import nonprofit.patterns.adapter.payment.PaymentGateways;
-import nonprofit.patterns.adapter.payment.PaymentResult;
-import nonprofit.patterns.adapter.payment.PyramidCardAdapter;
-import nonprofit.patterns.adapter.social.FacebookPageAdapter;
-import nonprofit.patterns.adapter.social.XPostAdapter;
-import nonprofit.patterns.factory.channel.Channel;
-import nonprofit.patterns.factory.channel.ChannelFactory;
-import nonprofit.patterns.factory.donation.OnlineDonationMethod;
+import nonprofit.patterns.adapter.NilePayAdapter;
+import nonprofit.patterns.adapter.PaymentGateway;
+import nonprofit.patterns.adapter.PaymentGateways;
+import nonprofit.patterns.adapter.PaymentResult;
+import nonprofit.patterns.adapter.PyramidCardAdapter;
+import nonprofit.patterns.adapter.FacebookPageAdapter;
+import nonprofit.patterns.adapter.XPostAdapter;
+import nonprofit.patterns.factory.Channel;
+import nonprofit.patterns.factory.ChannelFactory;
+import nonprofit.patterns.factory.OnlineDonationMethod;
 import nonprofit.patterns.singleton.Configuration;
-import nonprofit.vendor.payment.NilePaySdk;
-import nonprofit.vendor.payment.PyramidCardApi;
-import nonprofit.vendor.social.FacebookGraphClient;
-import nonprofit.vendor.social.XApiClient;
+import nonprofit.patterns.adapter.NilePaySdk;
+import nonprofit.patterns.adapter.PyramidCardApi;
+import nonprofit.patterns.adapter.FacebookGraphClient;
+import nonprofit.patterns.adapter.XApiClient;
 
 /**
  * Adapter: vendor SDKs with their own interfaces (the Adaptees) are wrapped so that our code
@@ -54,7 +54,7 @@ public class AdapterTest extends WebTestCase {
     public void testNilePayAdapterConvertsPoundsToPiasters() {
         NilePaySdk recording = new NilePaySdk() {
             @Override
-            public nonprofit.vendor.payment.NilePayResponse authorize(String merchant, long piasters,
+            public nonprofit.patterns.adapter.NilePayResponse authorize(String merchant, long piasters,
                                                                      String currency, String memo) {
                 assertEquals("M-7", merchant);
                 assertEquals(25_050L, piasters);

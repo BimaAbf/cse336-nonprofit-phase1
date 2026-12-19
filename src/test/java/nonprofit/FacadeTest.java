@@ -6,8 +6,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import nonprofit.core.ValidationException;
-import nonprofit.facade.NonProfitFacade;
-import nonprofit.facade.NonProfitFacadeImpl;
+import nonprofit.patterns.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacadeImpl;
 import nonprofit.model.Donation;
 import nonprofit.model.repository.LookupTable;
 import nonprofit.model.spec.EntitySpecs;

@@ -10,17 +10,17 @@ import nonprofit.model.Message;
 import nonprofit.model.Recipient;
 import nonprofit.model.Volunteer;
 import nonprofit.model.repository.LookupTable;
-import nonprofit.patterns.strategy.communication.BeneficiaryCommunicationStrategy;
-import nonprofit.patterns.strategy.communication.DonorCommunicationStrategy;
-import nonprofit.patterns.strategy.communication.VolunteerCommunicationStrategy;
-import nonprofit.patterns.strategy.matching.AvailabilityMatchStrategy;
-import nonprofit.patterns.strategy.matching.BalancedMatchStrategy;
-import nonprofit.patterns.strategy.matching.SkillMatchStrategy;
-import nonprofit.patterns.strategy.matching.VolunteerMatcher;
-import nonprofit.patterns.strategy.tax.BenefitAdjustedStrategy;
-import nonprofit.patterns.strategy.tax.FullDeductionStrategy;
-import nonprofit.patterns.strategy.tax.InKindAppraisalStrategy;
-import nonprofit.patterns.strategy.tax.TaxDeductionStrategy;
+import nonprofit.patterns.strategy.BeneficiaryCommunicationStrategy;
+import nonprofit.patterns.strategy.DonorCommunicationStrategy;
+import nonprofit.patterns.strategy.VolunteerCommunicationStrategy;
+import nonprofit.patterns.strategy.AvailabilityMatchStrategy;
+import nonprofit.patterns.strategy.BalancedMatchStrategy;
+import nonprofit.patterns.strategy.SkillMatchStrategy;
+import nonprofit.patterns.strategy.VolunteerMatcher;
+import nonprofit.patterns.strategy.BenefitAdjustedStrategy;
+import nonprofit.patterns.strategy.FullDeductionStrategy;
+import nonprofit.patterns.strategy.InKindAppraisalStrategy;
+import nonprofit.patterns.strategy.TaxDeductionStrategy;
 
 /** Strategy: interchangeable algorithms for tax deduction, volunteer matching and communication. */
 public class StrategyTest extends AppTestCase {

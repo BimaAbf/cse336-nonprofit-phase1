@@ -11,8 +11,8 @@ import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.VolunteerAssignment;
 import nonprofit.patterns.state.EventState;
-import nonprofit.patterns.strategy.matching.MatchingStrategy;
-import nonprofit.patterns.strategy.matching.VolunteerMatcher;
+import nonprofit.patterns.strategy.MatchingStrategy;
+import nonprofit.patterns.strategy.VolunteerMatcher;
 
 /** One event: details, registration and attendance, assigned volunteers and matching suggestions. */
 public final class EventView {

@@ -21,8 +21,8 @@ import nonprofit.controller.LookupController;
 import nonprofit.controller.Router;
 import nonprofit.controller.UsersController;
 import nonprofit.controller.VolunteerController;
-import nonprofit.facade.NonProfitFacade;
-import nonprofit.facade.NonProfitFacadeImpl;
+import nonprofit.patterns.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacadeImpl;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.service.BeneficiaryService;
 import nonprofit.model.service.CommunicationService;
@@ -36,14 +36,14 @@ import nonprofit.model.service.RecordService;
 import nonprofit.model.service.UserService;
 import nonprofit.model.service.VolunteerService;
 import nonprofit.patterns.command.CommandInvoker;
-import nonprofit.patterns.factory.channel.ChannelFactory;
-import nonprofit.patterns.factory.donation.DonationMethodFactory;
+import nonprofit.patterns.factory.ChannelFactory;
+import nonprofit.patterns.factory.DonationMethodFactory;
 import nonprofit.patterns.observer.DashboardCounters;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.ObserverWiring;
 import nonprofit.patterns.proxy.SecuredFacadeProxy;
-import nonprofit.patterns.strategy.communication.CommunicationStrategies;
-import nonprofit.security.SessionManager;
+import nonprofit.patterns.strategy.CommunicationStrategies;
+import nonprofit.model.service.SessionManager;
 
 /**
  * Composition root and entry point. This is the one place where objects are created and

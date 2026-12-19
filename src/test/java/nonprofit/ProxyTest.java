@@ -8,7 +8,7 @@ import java.util.List;
 
 import nonprofit.core.AccessDeniedException;
 import nonprofit.core.DomainException;
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Donation;
 import nonprofit.model.Role;
 import nonprofit.model.User;

@@ -1,6 +1,6 @@
 package nonprofit.controller;
 
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.view.DashboardView;
 
 /** Dashboard controller. */

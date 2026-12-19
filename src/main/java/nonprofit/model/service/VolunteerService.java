@@ -15,8 +15,8 @@ import nonprofit.model.repository.DataStore;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.Events;
 import nonprofit.patterns.state.EventStates;
-import nonprofit.patterns.strategy.matching.MatchingStrategy;
-import nonprofit.patterns.strategy.matching.VolunteerMatcher;
+import nonprofit.patterns.strategy.MatchingStrategy;
+import nonprofit.patterns.strategy.VolunteerMatcher;
 
 /** Volunteer Management: matching (Strategy), assignment and hours. */
 public class VolunteerService {

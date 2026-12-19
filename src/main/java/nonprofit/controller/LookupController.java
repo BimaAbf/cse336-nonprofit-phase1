@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import nonprofit.core.ValidationException;
-import nonprofit.facade.NonProfitFacade;
+import nonprofit.patterns.facade.NonProfitFacade;
 import nonprofit.model.Fields;
 import nonprofit.model.LookupItem;
 import nonprofit.model.repository.LookupTable;

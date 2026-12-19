@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
-import nonprofit.security.SessionManager;
+import nonprofit.model.service.SessionManager;
 
 /**
  * Entry point of every HTTP request (MVC front controller). It turns the JDK HttpExchange into a
