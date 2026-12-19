@@ -83,6 +83,11 @@ public class DonationService {
         return donation;
     }
 
+    /** Name of the payment gateway (an Adapter around a vendor SDK) that charges card gifts now. */
+    public String paymentGatewayName() {
+        return methods.gateways().current().name();
+    }
+
     public Donation markReceived(long donationId) {
         Donation donation = store.donations().get(donationId);
         if (donation.isReceived()) {

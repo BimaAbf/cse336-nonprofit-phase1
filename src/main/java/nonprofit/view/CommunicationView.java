@@ -56,7 +56,9 @@ public final class CommunicationView {
                 %s
                 """.formatted(Html.patternNote("Strategy picks the channel per person (consent, preference, urgency); "
                         + "Decorators add branding, Arabic, signature, tracking and unsubscribe text; "
-                        + "<code>ChannelFactory</code> builds each channel."), Html.options(audiences, ""), platforms, log,
+                        + "<code>ChannelFactory</code> builds each channel. Adapter: Facebook and X posts go through "
+                        + "<code>FacebookPageAdapter</code> and <code>XPostAdapter</code>, which make simulated vendor "
+                        + "clients look like any other <code>Channel</code> (X posts are shortened to 280 characters)."), Html.options(audiences, ""), platforms, log,
                 outbox.size(), lines));
     }
 

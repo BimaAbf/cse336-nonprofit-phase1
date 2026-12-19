@@ -4,7 +4,8 @@ import nonprofit.model.service.Outbox;
 
 /**
  * PATTERN: Factory | ROLE: Product (abstract). ConcreteProducts: EmailChannel, SmsChannel,
- * WhatsAppChannel, SocialMediaChannel. All are SIMULATED: they write to the outbox file.
+ * WhatsAppChannel, and the Adapters FacebookPageAdapter and XPostAdapter (Adapter pattern:
+ * this class is their Target). All are SIMULATED: they write to the outbox file.
  */
 public abstract class Channel {
 

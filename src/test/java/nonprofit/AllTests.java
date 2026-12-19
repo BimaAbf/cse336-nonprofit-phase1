@@ -21,6 +21,7 @@ public final class AllTests {
         // Phase 2
         suite.addTestSuite(StateTest.class);
         suite.addTestSuite(TemplateMethodTest.class);
+        suite.addTestSuite(AdapterTest.class);
         return suite;
     }
 }

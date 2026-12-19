@@ -50,7 +50,7 @@ public final class DonationViews {
     }
 
     public static String form(Request request, List<Donor> donors, List<LookupItem> types,
-                              List<LookupItem> methods, String selectedDonor) {
+                              List<LookupItem> methods, String selectedDonor, String gateway) {
         String donorOptions = donors.stream().map(d -> "<option value=\"" + d.getId() + "\""
                 + (String.valueOf(d.getId()).equals(selectedDonor) ? " selected" : "") + ">"
                 + esc(d.getFullName()) + "</option>").collect(Collectors.joining());
@@ -85,8 +85,10 @@ public final class DonationViews {
                 </form></div>
                 """.formatted(Html.patternNote("Factory: the payment method's <em>processor</em> (look-up table) tells "
                         + "<code>DonationMethodFactory</code> which <code>DonationMethod</code> validates and processes "
-                        + "this gift. Observer: a received gift publishes <code>DonationReceived</code>, which sends "
-                        + "the thank-you message."), donorOptions, esc(Configuration.getInstance().currency()),
+                        + "this gift. Adapter: card and wallet gifts are charged through <code>PaymentGateway</code>; "
+                        + "the gateway in use is <strong>" + esc(gateway) + "</strong>, a simulated vendor SDK wrapped by "
+                        + "its adapter (setting <code>payment.gateway</code>). Observer: a received gift publishes "
+                        + "<code>DonationReceived</code>, which sends the thank-you message."), donorOptions, esc(Configuration.getInstance().currency()),
                 typeOptions, methodOptions));
     }
 

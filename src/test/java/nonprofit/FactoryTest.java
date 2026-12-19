@@ -16,12 +16,13 @@ import nonprofit.patterns.factory.channel.Channel;
 import nonprofit.patterns.factory.channel.ChannelFactory;
 import nonprofit.patterns.factory.channel.EmailChannel;
 import nonprofit.patterns.factory.channel.SmsChannel;
-import nonprofit.patterns.factory.channel.SocialMediaChannel;
 import nonprofit.patterns.factory.donation.ChequeDonationMethod;
 import nonprofit.patterns.factory.donation.DonationMethodFactory;
 import nonprofit.patterns.factory.donation.InKindDonationMethod;
 import nonprofit.patterns.factory.donation.OfflineDonationMethod;
 import nonprofit.patterns.factory.donation.OnlineDonationMethod;
+import nonprofit.patterns.adapter.payment.PaymentGateways;
+import nonprofit.patterns.adapter.social.FacebookPageAdapter;
 import nonprofit.patterns.singleton.Configuration;
 
 /** Factory: objects are created from configuration keys, never by naming concrete classes. */
@@ -57,7 +58,7 @@ public class FactoryTest extends AppTestCase {
         gift.setAmount(new BigDecimal("100"));
         assertEquals(List.of("Cheque number is required."), new ChequeDonationMethod().validate(gift));
         assertEquals(List.of("Describe the donated goods."), new InKindDonationMethod().validate(gift));
-        assertTrue(new OnlineDonationMethod().process(gift).reference().startsWith("SIM-TXN-"));
+        assertTrue(new OnlineDonationMethod(new PaymentGateways().current()).process(gift).reference().startsWith("NP-SIM-"));
         gift.setReference("CHQ-1");
         assertEquals("Pledged", new ChequeDonationMethod().process(gift).status());
     }
@@ -94,7 +95,7 @@ public class FactoryTest extends AppTestCase {
         ChannelFactory factory = new ChannelFactory(app.outbox);
         assertTrue(factory.create("email") instanceof EmailChannel);
         assertTrue(factory.create("sms") instanceof SmsChannel);
-        assertTrue(factory.create("facebook") instanceof SocialMediaChannel);
+        assertTrue(factory.create("facebook") instanceof FacebookPageAdapter);
         assertEquals("x", factory.create("x").code());
         assertFalse(factory.supports("pigeon"));
         try {

@@ -52,7 +52,8 @@ public final class DonationController {
     private Response form(Request request) {
         List<Donor> donors = app.store.donors().all(Comparator.comparing(Donor::getFullName));
         return Response.html(DonationViews.form(request, donors, app.lookups.options(LookupTable.DONATION_TYPES),
-                app.lookups.options(LookupTable.PAYMENT_METHODS), request.param("donor_id")));
+                app.lookups.options(LookupTable.PAYMENT_METHODS), request.param("donor_id"),
+                app.donations.paymentGatewayName()));
     }
 
     private Response record(Request request) {
