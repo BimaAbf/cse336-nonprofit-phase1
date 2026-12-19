@@ -3,6 +3,7 @@ package nonprofit.controller;
 import nonprofit.App;
 import nonprofit.model.Beneficiary;
 import nonprofit.model.repository.LookupTable;
+import nonprofit.patterns.command.RecordDistributionCommand;
 import nonprofit.view.BeneficiaryViews;
 
 /** Beneficiary Management controller: beneficiary page, distributions and impact summary. */
@@ -17,9 +18,10 @@ public final class BeneficiaryController {
     public void register(Router router) {
         router.get("/beneficiaries/{id}", this::detail);
         router.post("/beneficiaries/{id}/distributions", r -> {
-            app.beneficiaries.recordDistribution(r.id("id"), r.param("item"), r.param("quantity"), r.param("unit_value"));
-            return Response.redirect("/beneficiaries/" + r.id("id"),
-                    "Distribution recorded; the beneficiary was notified.", "success");
+            app.commands.run(new RecordDistributionCommand(app.beneficiaries, r.id("id"), r.param("item"),
+                    r.param("quantity"), r.param("unit_value")));
+            return Response.redirectWithUndo("/beneficiaries/" + r.id("id"),
+                    "Distribution recorded; the beneficiary was notified.");
         });
         router.get("/impact", r -> Response.html(BeneficiaryViews.impact(r, app.beneficiaries.impactByNeed())));
     }

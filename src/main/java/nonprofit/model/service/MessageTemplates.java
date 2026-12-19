@@ -19,6 +19,9 @@ public final class MessageTemplates {
             "assignment", new String[] {"Volunteer assignment: {event}",
                 "Hello {name},\nYou have been selected to volunteer at {event} on {date}. "
                         + "Thank you for giving your time."},
+            "event_reminder", new String[] {"Reminder: {event}",
+                "Hello {name},\nThis is a reminder that {event} takes place on {date} at {location}. "
+                        + "We look forward to seeing you."},
             "distribution", new String[] {"Aid received",
                 "Hello {name},\nThis confirms you received {quantity} x {item}. "
                         + "We wish you and your family well."});

@@ -60,6 +60,16 @@ public class Repository<T extends Entity> implements Serializable {
         onChange.run();
     }
 
+    /** Put a deleted row back with its old id (used to undo a delete). */
+    public synchronized void restore(T entity) {
+        if (entity.getId() <= 0 || rows.containsKey(entity.getId())) {
+            throw new IllegalStateException(name + " #" + entity.getId() + " cannot be restored");
+        }
+        rows.put(entity.getId(), copy(entity));
+        nextId = Math.max(nextId, entity.getId() + 1);
+        onChange.run();
+    }
+
     public synchronized void deleteWhere(Predicate<T> condition) {
         if (rows.values().removeIf(condition)) {
             onChange.run();

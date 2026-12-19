@@ -55,6 +55,10 @@ public class DonationService {
                 .thenComparing(Comparator.comparing(Donation::getId).reversed()));
     }
 
+    public Donation get(long donationId) {
+        return store.donations().get(donationId);
+    }
+
     public List<Donation> forDonor(long donorId) {
         return list().stream().filter(d -> d.getDonorId() == donorId).toList();
     }
@@ -97,6 +101,23 @@ public class DonationService {
         store.donations().update(donation);
         bus.publish(new Events.DonationReceived(donation.getId(), donation.getDonorId(), donation.getAmount()));
         return donation;
+    }
+
+    /** Put a received gift back to Pledged (used to undo "mark received"). */
+    public Donation markPledged(long donationId) {
+        Donation donation = store.donations().get(donationId);
+        donation.setStatus("Pledged");
+        store.donations().update(donation);
+        bus.publish(new Events.RecordChanged("Donation", donationId, "set back to Pledged",
+                donation.getAmount().toPlainString()));
+        return donation;
+    }
+
+    /** Put a deleted gift back with its old id (used to undo "delete"). */
+    public void restore(Donation donation) {
+        store.donations().restore(donation);
+        bus.publish(new Events.RecordChanged("Donation", donation.getId(), "restored",
+                donation.getAmount().toPlainString()));
     }
 
     public void delete(long donationId) {

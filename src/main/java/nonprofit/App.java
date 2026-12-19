@@ -15,6 +15,7 @@ import nonprofit.controller.DashboardController;
 import nonprofit.controller.DonationController;
 import nonprofit.controller.EventController;
 import nonprofit.controller.FrontController;
+import nonprofit.controller.HistoryController;
 import nonprofit.controller.LookupController;
 import nonprofit.controller.Router;
 import nonprofit.controller.VolunteerController;
@@ -29,6 +30,7 @@ import nonprofit.model.service.LookupService;
 import nonprofit.model.service.Outbox;
 import nonprofit.model.service.RecordService;
 import nonprofit.model.service.VolunteerService;
+import nonprofit.patterns.command.CommandInvoker;
 import nonprofit.patterns.factory.channel.ChannelFactory;
 import nonprofit.patterns.factory.donation.DonationMethodFactory;
 import nonprofit.patterns.observer.DashboardCounters;
@@ -57,6 +59,7 @@ public final class App {
     public final RecordService records;
     public final DashboardService dashboard;
     public final DocumentService documents;
+    public final CommandInvoker commands;
 
     public App(Path dataDir) {
         store = DataStore.open(dataDir.resolve("nonprofit.dat"));
@@ -74,6 +77,7 @@ public final class App {
         records = new RecordService(store, bus);
         dashboard = new DashboardService(store, counters);
         documents = new DocumentService(donations, volunteers, events);
+        commands = new CommandInvoker();
     }
 
     public Router router() {
@@ -86,6 +90,7 @@ public final class App {
         new BeneficiaryController(this).register(router);
         new CommunicationController(this).register(router);
         new LookupController(this).register(router);
+        new HistoryController(this).register(router);
         return router;
     }
 

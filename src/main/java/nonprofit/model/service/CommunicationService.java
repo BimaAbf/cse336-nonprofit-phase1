@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import nonprofit.core.DomainException;
 import nonprofit.core.TextTemplate;
+import nonprofit.model.Event;
 import nonprofit.model.LookupItem;
 import nonprofit.model.Message;
 import nonprofit.model.Recipient;
@@ -67,6 +69,28 @@ public class CommunicationService {
                     .send(recipient.addressFor(code), rendered.subject(), rendered.body());
             log.add(record(new Message(recipient, code, topic, rendered.subject(), rendered.body(),
                     result.ok() ? "sent" : "failed: " + result.detail(), rendered.meta("tracking_id"))));
+        }
+        return log;
+    }
+
+    /**
+     * Remind everyone registered for an upcoming event, and its volunteers. Returns the messages
+     * logged (sent or skipped). Messages cannot be recalled, so this action has no undo.
+     */
+    public List<Message> sendEventReminder(long eventId) {
+        Event event = store.events().get(eventId);
+        if (!event.state().isUpcoming()) {
+            throw new DomainException("Reminders are only sent for upcoming events; this one is '"
+                    + event.state().label() + "'.");
+        }
+        List<Recipient> recipients = new ArrayList<>();
+        store.registrations().where(r -> r.getEventId() == eventId).forEach(r -> recipients.add(Recipient.of(r)));
+        store.assignments().where(a -> a.getEventId() == eventId)
+                .forEach(a -> recipients.add(Recipient.of(store.volunteers().get(a.getVolunteerId()))));
+        List<Message> log = new ArrayList<>();
+        for (Recipient recipient : recipients) {
+            log.addAll(sendTemplate(recipient, "event_reminder", false, Map.of("name", recipient.name(),
+                    "event", event.getTitle(), "date", event.startText(), "location", event.getLocation())));
         }
         return log;
     }

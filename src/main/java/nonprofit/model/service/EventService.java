@@ -38,6 +38,14 @@ public class EventService {
         this.bus = bus;
     }
 
+    public Event get(long eventId) {
+        return store.events().get(eventId);
+    }
+
+    public EventRegistration registration(long registrationId) {
+        return store.registrations().get(registrationId);
+    }
+
     public List<EventRegistration> registrations(long eventId) {
         return store.registrations().where(r -> r.getEventId() == eventId).stream()
                 .sorted(Comparator.comparing(EventRegistration::getAttendeeName)).toList();
@@ -74,6 +82,14 @@ public class EventService {
         registration.setAttended(attended);
         store.registrations().update(registration);
         return registration;
+    }
+
+    /** Remove a registration (used to undo "register"). */
+    public void cancelRegistration(long registrationId) {
+        EventRegistration registration = store.registrations().get(registrationId);
+        store.registrations().delete(registrationId);
+        bus.publish(new Events.RecordChanged("Registration", registrationId, "cancelled",
+                registration.getAttendeeName()));
     }
 
     /**

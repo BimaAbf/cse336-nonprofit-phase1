@@ -24,9 +24,18 @@ public record Response(int status, String contentType, byte[] body, String locat
 
     /** Redirect and show a message on the next page (kind = success or error). */
     public static Response redirect(String location, String flash, String kind) {
-        String target = location.replaceAll("[?&]flash=[^&]*&kind=[a-z]+", "");
+        String target = location.replaceAll("[?&]flash=[^&]*&kind=[a-z]+(&undo=1)?", "");
         String separator = target.contains("?") ? "&" : "?";
         return redirect(target + separator + "flash=" + URLEncoder.encode(flash, StandardCharsets.UTF_8)
                 + "&kind=" + kind);
+    }
+
+    /**
+     * Redirect after a Command ran: the success message gets an "Undo" button that asks the
+     * CommandInvoker to undo the last action.
+     */
+    public static Response redirectWithUndo(String location, String flash) {
+        Response response = redirect(location, flash, "success");
+        return redirect(response.location() + "&undo=1");
     }
 }

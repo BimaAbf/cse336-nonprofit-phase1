@@ -14,6 +14,8 @@ import nonprofit.model.Donation;
 import nonprofit.model.Donor;
 import nonprofit.model.Fields;
 import nonprofit.model.repository.LookupTable;
+import nonprofit.patterns.command.DeleteDonationCommand;
+import nonprofit.patterns.command.MarkDonationReceivedCommand;
 import nonprofit.patterns.strategy.tax.Deduction;
 import nonprofit.view.DocumentView;
 import nonprofit.view.DonationViews;
@@ -32,12 +34,12 @@ public final class DonationController {
         router.get("/donations/new", this::form);
         router.post("/donations/new", this::record);
         router.post("/donations/{id}/receive", r -> {
-            app.donations.markReceived(r.id("id"));
-            return Response.redirect(back(r), "Donation marked as received; thank-you sent.", "success");
+            app.commands.run(new MarkDonationReceivedCommand(app.donations, r.id("id")));
+            return Response.redirectWithUndo(back(r), "Donation marked as received; thank-you sent.");
         });
         router.post("/donations/{id}/delete", r -> {
-            app.donations.delete(r.id("id"));
-            return Response.redirect("/donations", "Donation deleted.", "success");
+            app.commands.run(new DeleteDonationCommand(app.donations, r.id("id")));
+            return Response.redirectWithUndo("/donations", "Donation deleted.");
         });
         router.get("/donations/{id}/receipt",
                 r -> Response.html(DocumentView.render(app.documents.receipt(r.id("id")), "/donations")));

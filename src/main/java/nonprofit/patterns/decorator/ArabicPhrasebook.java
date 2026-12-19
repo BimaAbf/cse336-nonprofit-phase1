@@ -17,6 +17,8 @@ final class ArabicPhrasebook {
                 "مرحباً {name}،\nتم تعديل تفاصيل {event}: {changes}."},
             "assignment", new String[] {"تكليف تطوعي: {event}",
                 "مرحباً {name}،\nتم اختيارك للتطوع في {event} يوم {date}. شكراً لعطائك."},
+            "event_reminder", new String[] {"تذكير: {event}",
+                "مرحباً {name}،\nنذكّرك بأن {event} ستقام يوم {date} في {location}. نتطلع لرؤيتك."},
             "distribution", new String[] {"تأكيد استلام المساعدة",
                 "مرحباً {name}،\nنؤكد استلامك {quantity} × {item}. نتمنى لك ولأسرتك كل الخير."});
 

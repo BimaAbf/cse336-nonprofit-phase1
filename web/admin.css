@@ -51,6 +51,7 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .flash { padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
 .flash.success { background: var(--ok-bg); }
 .flash.error { background: var(--err-bg); color: var(--danger); }
+.flash .inline-form { margin-left: 8px; }
 form.stacked label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
 form.stacked input[type=text], form.stacked input[type=email], form.stacked input[type=number],
 form.stacked input[type=date], form.stacked input[type=datetime-local], form.stacked select, form.stacked textarea {

@@ -52,6 +52,10 @@ public class VolunteerService {
         return matcher.rank(candidates, event, 10);
     }
 
+    public VolunteerAssignment assignment(long assignmentId) {
+        return store.assignments().get(assignmentId);
+    }
+
     public List<VolunteerAssignment> assignmentsForEvent(long eventId) {
         return store.assignments().where(a -> a.getEventId() == eventId);
     }
@@ -85,6 +89,24 @@ public class VolunteerService {
         assignment.setHours(hours);
         store.assignments().update(assignment);
         bus.publish(new Events.HoursLogged(assignmentId, assignment.getVolunteerId(), hours));
+        return assignment;
+    }
+
+    /** Remove an assignment (used to undo "assign"). */
+    public void unassign(long assignmentId) {
+        VolunteerAssignment assignment = store.assignments().get(assignmentId);
+        store.assignments().delete(assignmentId);
+        bus.publish(new Events.RecordChanged("Volunteer assignment", assignmentId, "removed",
+                store.volunteers().get(assignment.getVolunteerId()).getFullName()));
+    }
+
+    /** Put back the hours an assignment had before (used to undo "log hours"; 0 is allowed). */
+    public VolunteerAssignment restoreHours(long assignmentId, BigDecimal hours) {
+        VolunteerAssignment assignment = store.assignments().get(assignmentId);
+        assignment.setHours(hours);
+        store.assignments().update(assignment);
+        bus.publish(new Events.RecordChanged("Volunteer assignment", assignmentId, "hours restored to "
+                + hours.toPlainString(), store.volunteers().get(assignment.getVolunteerId()).getFullName()));
         return assignment;
     }
 

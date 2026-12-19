@@ -22,7 +22,8 @@ public final class Layout {
             new Link("Beneficiaries", "Beneficiaries", "/records/beneficiaries", "/beneficiaries/"),
             new Link("Beneficiaries", "Impact", "/impact", "/impact"),
             new Link("Communication", "Messages & social", "/communication", "/communication"),
-            new Link("Admin", "Look-up tables", "/admin/lookups", "/admin/lookups"));
+            new Link("Admin", "Look-up tables", "/admin/lookups", "/admin/lookups"),
+            new Link("Admin", "Action history", "/admin/history", "/admin/history"));
 
     private Layout() {
     }
@@ -83,6 +84,8 @@ public final class Layout {
             return "";
         }
         String kind = "error".equals(request.param("kind")) ? "error" : "success";
-        return "<div class=\"flash " + kind + "\">" + esc(message) + "</div>";
+        String undo = "success".equals(kind) && "1".equals(request.param("undo"))
+                ? " " + Html.postButton("/history/undo", "Undo", "small secondary", "") : "";
+        return "<div class=\"flash " + kind + "\">" + esc(message) + undo + "</div>";
     }
 }
