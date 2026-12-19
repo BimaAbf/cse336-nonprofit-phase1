@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import nonprofit.model.AuditEntry;
 import nonprofit.model.Beneficiary;
 import nonprofit.model.Distribution;
 import nonprofit.model.Donation;
@@ -71,6 +72,18 @@ public interface NonProfitFacade {
                                  List<Message> recentMessages, List<String> outboxTail) {
     }
 
+    /** One page of the audit log, and every action name for the filter. */
+    record AuditPage(List<AuditEntry> entries, int total, List<String> actions) {
+    }
+
+    /** What the System admin page shows. Values of secret-looking settings are masked. */
+    record SystemOverview(Map<String, String> settings, String dataFile, long dataFileBytes,
+                          Map<String, Integer> tableSizes, Map<String, String> donationFactory,
+                          Map<String, String> channelFactory, Map<String, String> paymentGateways,
+                          String currentGateway, Map<String, Integer> liveCounters,
+                          List<String> observerFailures, String javaVersion) {
+    }
+
     /** How many messages went out and how many were tried. */
     record Delivery(long sent, long attempted) {
     }
@@ -81,7 +94,8 @@ public interface NonProfitFacade {
 
     // ---- Records (generic CRUD of donors, volunteers, events, beneficiaries) ----
 
-    List<Entity> listRecords(EntitySpec spec);
+    /** Records whose name or text fields contain the search text (all when it is blank). */
+    List<Entity> listRecords(EntitySpec spec, String search);
 
     Entity getRecord(EntitySpec spec, long id);
 
@@ -107,7 +121,8 @@ public interface NonProfitFacade {
 
     // ---- Donations ----
 
-    List<Donation> donations();
+    /** Donations matching the search text (donor, reference, notes) and status (blank = any). */
+    List<Donation> donations(String search, String status);
 
     DonationNames donationNames();
 
@@ -187,6 +202,16 @@ public interface NonProfitFacade {
     void setUserActive(long userId, boolean active);
 
     void resetUserPassword(long userId, String password);
+
+    // ---- Administration ----
+
+    /** Newest first, at most 300 lines; action and search may be blank. */
+    AuditPage auditLog(String action, String search);
+
+    SystemOverview systemOverview();
+
+    /** Switch the payment gateway (Adapter) used for card gifts, until the next restart. */
+    void choosePaymentGateway(String code);
 
     // ---- Action history (Command) ----
 

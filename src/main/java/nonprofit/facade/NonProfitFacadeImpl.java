@@ -1,18 +1,23 @@
 package nonprofit.facade;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import nonprofit.core.ValidationException;
+import nonprofit.model.AuditEntry;
 import nonprofit.model.Beneficiary;
 import nonprofit.model.Donation;
 import nonprofit.model.Donor;
+import nonprofit.model.Editable;
 import nonprofit.model.Entity;
 import nonprofit.model.Event;
 import nonprofit.model.LookupItem;
@@ -50,6 +55,9 @@ import nonprofit.patterns.command.RecordDistributionCommand;
 import nonprofit.patterns.command.RegisterAttendeeCommand;
 import nonprofit.patterns.command.SendEventReminderCommand;
 import nonprofit.patterns.command.SetAttendanceCommand;
+import nonprofit.patterns.observer.DashboardCounters;
+import nonprofit.patterns.observer.EventBus;
+import nonprofit.patterns.singleton.Configuration;
 import nonprofit.patterns.strategy.tax.Deduction;
 import nonprofit.patterns.template.PrintedDocument;
 
@@ -75,7 +83,8 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
                              VolunteerService volunteers, BeneficiaryService beneficiaries,
                              CommunicationService communication, DocumentService documents,
                              LookupService lookups, RecordService records, DashboardService dashboard,
-                             UserService users, CommandInvoker commands) {
+                             UserService users, CommandInvoker commands, EventBus bus,
+                             DashboardCounters counters) {
     }
 
     private final DataStore store;
@@ -91,6 +100,8 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     private final DashboardService dashboard;
     private final UserService users;
     private final CommandInvoker commands;
+    private final EventBus bus;
+    private final DashboardCounters counters;
 
     public NonProfitFacadeImpl(Subsystems s) {
         this.store = s.store();
@@ -106,6 +117,8 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
         this.dashboard = s.dashboard();
         this.users = s.users();
         this.commands = s.commands();
+        this.bus = s.bus();
+        this.counters = s.counters();
     }
 
     // ---- Dashboard ----
@@ -118,8 +131,22 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     // ---- Records ----
 
     @Override
-    public List<Entity> listRecords(EntitySpec spec) {
-        return records.list(spec);
+    public List<Entity> listRecords(EntitySpec spec, String search) {
+        String needle = normalise(search);
+        if (needle.isEmpty()) {
+            return records.list(spec);
+        }
+        return records.list(spec).stream().filter(record -> {
+            Editable editable = (Editable) record;
+            StringBuilder text = new StringBuilder(editable.label());
+            spec.fields().stream().filter(f -> f.lookup() == null)
+                    .forEach(f -> text.append(' ').append(editable.get(f.name())));
+            return normalise(text.toString()).contains(needle);
+        }).toList();
+    }
+
+    private static String normalise(String text) {
+        return text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
     }
 
     @Override
@@ -172,8 +199,14 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     // ---- Donations ----
 
     @Override
-    public List<Donation> donations() {
-        return donations.list();
+    public List<Donation> donations(String search, String status) {
+        String needle = normalise(search);
+        Map<Long, String> donorNames = donationNames().donors();
+        return donations.list().stream()
+                .filter(d -> status == null || status.isBlank() || d.getStatus().equalsIgnoreCase(status))
+                .filter(d -> needle.isEmpty() || normalise(donorNames.get(d.getDonorId()) + " " + d.getReference()
+                        + " " + d.getNotes() + " " + d.getInKindDescription()).contains(needle))
+                .toList();
     }
 
     @Override
@@ -385,6 +418,46 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     @Override
     public void resetUserPassword(long userId, String password) {
         users.resetPassword(userId, password);
+    }
+
+    // ---- Administration ----
+
+    @Override
+    public AuditPage auditLog(String action, String search) {
+        String needle = normalise(search);
+        List<AuditEntry> all = store.audit().all(Comparator.comparing(AuditEntry::getId).reversed());
+        List<String> actions = all.stream().map(AuditEntry::getAction).distinct().sorted().toList();
+        List<AuditEntry> matching = all.stream()
+                .filter(e -> action == null || action.isBlank() || e.getAction().equals(action))
+                .filter(e -> needle.isEmpty() || normalise(e.getDetails()).contains(needle))
+                .toList();
+        return new AuditPage(matching.stream().limit(300).toList(), matching.size(), actions);
+    }
+
+    @Override
+    public SystemOverview systemOverview() {
+        Configuration config = Configuration.getInstance();
+        Map<String, String> settings = new LinkedHashMap<>();
+        config.withPrefix("").forEach((key, value) -> {
+            if (!key.startsWith("factory.")) {
+                settings.put(key, key.matches(".*(token|key|secret|password).*") ? "(set, hidden)" : value);
+            }
+        });
+        long bytes;
+        try {
+            bytes = Files.exists(store.file()) ? Files.size(store.file()) : 0;
+        } catch (IOException e) {
+            bytes = -1;
+        }
+        return new SystemOverview(settings, store.file().toAbsolutePath().toString(), bytes, store.tableSizes(),
+                config.withPrefix("factory.donation."), config.withPrefix("factory.channel."),
+                donations.paymentGateways(), config.get("payment.gateway", "nilepay"), counters.counts(),
+                bus.failures(), System.getProperty("java.version"));
+    }
+
+    @Override
+    public void choosePaymentGateway(String code) {
+        donations.choosePaymentGateway(code);
     }
 
     // ---- Action history ----

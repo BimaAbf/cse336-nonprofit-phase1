@@ -3,6 +3,7 @@ package nonprofit.model.service;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import nonprofit.core.DomainException;
 import nonprofit.core.Money;
@@ -90,6 +91,18 @@ public class DonationService {
     /** Name of the payment gateway (an Adapter around a vendor SDK) that charges card gifts now. */
     public String paymentGatewayName() {
         return methods.gateways().current().name();
+    }
+
+    /** Codes and names of the payment gateways (Adapters) the system can use. */
+    public Map<String, String> paymentGateways() {
+        return methods.gateways().names();
+    }
+
+    /** Switch the gateway used for card gifts until the next restart (settings file unchanged). */
+    public void choosePaymentGateway(String code) {
+        methods.gateways().get(code);
+        Configuration.getInstance().set("payment.gateway", code);
+        bus.publish(new Events.RecordChanged("Setting", 0, "set to " + code, "payment.gateway"));
     }
 
     public Donation markReceived(long donationId) {

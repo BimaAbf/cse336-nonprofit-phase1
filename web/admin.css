@@ -83,3 +83,5 @@ dl.facts dd { margin: 0; }
 .account small { display: block; opacity: .75; margin-bottom: 6px; }
 .login-page { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
 .login-box { width: 100%; max-width: 380px; margin-top: 10vh; padding: 0 16px; }
+form.search input[type=search] { padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; width: 220px; }
+form.search select, .inline-form select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }

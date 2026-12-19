@@ -70,7 +70,7 @@ public class FacadeTest extends WebTestCase {
     }
 
     public void testRecordsAndLookupsThroughTheFacade() {
-        int donors = facade().listRecords(EntitySpecs.byKey("donors")).size();
+        int donors = facade().listRecords(EntitySpecs.byKey("donors"), "").size();
         assertEquals(app.store.donors().count(), donors);
         assertEquals(app.lookups.options(LookupTable.PAYMENT_METHODS).size(),
                 facade().lookupOptions(LookupTable.PAYMENT_METHODS).size());

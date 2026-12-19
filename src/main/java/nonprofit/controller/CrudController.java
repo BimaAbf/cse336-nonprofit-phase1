@@ -48,7 +48,8 @@ public final class CrudController {
 
     private Response list(Request request) {
         EntitySpec spec = spec(request);
-        return Response.html(CrudViews.list(request, spec, facade(request).listRecords(spec), labels(request, spec, false)));
+        return Response.html(CrudViews.list(request, spec, facade(request).listRecords(spec, request.param("q")),
+                labels(request, spec, false), request.param("q")));
     }
 
     private Response form(Request request, EntitySpec spec, Entity record, boolean isNew, List<String> errors) {

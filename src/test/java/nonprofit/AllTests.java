@@ -25,6 +25,7 @@ public final class AllTests {
         suite.addTestSuite(CommandTest.class);
         suite.addTestSuite(FacadeTest.class);
         suite.addTestSuite(ProxyTest.class);
+        suite.addTestSuite(AdminPagesTest.class);
         return suite;
     }
 }

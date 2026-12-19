@@ -6,6 +6,7 @@ import java.nio.file.Path;
 
 import com.sun.net.httpserver.HttpServer;
 
+import nonprofit.controller.AdminController;
 import nonprofit.controller.AuthController;
 import nonprofit.controller.BeneficiaryController;
 import nonprofit.controller.CommunicationController;
@@ -91,7 +92,7 @@ public final class App {
         users.ensureDefaultAccounts();
         sessions = new SessionManager(users);
         facade = new NonProfitFacadeImpl(new NonProfitFacadeImpl.Subsystems(store, outbox, donations, events,
-                volunteers, beneficiaries, communication, documents, lookups, records, dashboard, users, commands));
+                volunteers, beneficiaries, communication, documents, lookups, records, dashboard, users, commands, bus, counters));
     }
 
     public Router router() {
@@ -109,6 +110,7 @@ public final class App {
         new LookupController(facades).register(router);
         new HistoryController(facades).register(router);
         new UsersController(facades).register(router);
+        new AdminController(facades).register(router);
         return router;
     }
 

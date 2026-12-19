@@ -139,6 +139,24 @@ public final class DataStore {
     public Repository<AuditEntry> audit() { return tables.audit; }
     public Repository<User> users() { return tables.users; }
 
+    /** Number of rows in each table, for the System admin page. */
+    public Map<String, Integer> tableSizes() {
+        Map<String, Integer> sizes = new LinkedHashMap<>();
+        sizes.put("Donors", tables.donors.count());
+        sizes.put("Donations", tables.donations.count());
+        sizes.put("Volunteers", tables.volunteers.count());
+        sizes.put("Events", tables.events.count());
+        sizes.put("Registrations", tables.registrations.count());
+        sizes.put("Volunteer assignments", tables.assignments.count());
+        sizes.put("Beneficiaries", tables.beneficiaries.count());
+        sizes.put("Distributions", tables.distributions.count());
+        sizes.put("Messages", tables.messages.count());
+        sizes.put("Audit entries", tables.audit.count());
+        sizes.put("User accounts", tables.users.count());
+        tables.lookups.forEach((table, repository) -> sizes.put("Look-up: " + table.title(), repository.count()));
+        return sizes;
+    }
+
     public Repository<LookupItem> lookup(LookupTable table) {
         return tables.lookups.get(table);
     }

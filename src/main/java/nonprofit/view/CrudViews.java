@@ -25,7 +25,7 @@ public final class CrudViews {
     }
 
     public static String list(Request request, EntitySpec spec, List<Entity> records,
-                              Map<String, Map<String, String>> names) {
+                              Map<String, Map<String, String>> names, String search) {
         List<FieldSpec> columns = spec.listColumns().stream().map(spec::field).toList();
         String header = columns.stream().map(f -> "<th>" + esc(f.label()) + "</th>").collect(Collectors.joining());
         String rows = Html.rows(records, record -> {
@@ -46,14 +46,15 @@ public final class CrudViews {
         };
         return Layout.page(request, spec.title(), """
                 <h1>%s</h1>
-                <p class="subtitle">%d record(s).</p>
-                <div class="toolbar"><a class="btn" href="/records/%s/new">New %s</a> %s</div>
+                <p class="subtitle">%d record(s)%s.</p>
+                <div class="toolbar"><a class="btn" href="/records/%s/new">New %s</a> %s %s</div>
                 <div class="table-wrap"><table>
                 <tr>%s<th></th></tr>
                 %s
                 </table></div>
-                """.formatted(esc(spec.title()), records.size(), spec.key(), esc(spec.singular().toLowerCase()),
-                extra, header, rows));
+                """.formatted(esc(spec.title()), records.size(),
+                search.isBlank() ? "" : " matching \"" + esc(search) + "\"", spec.key(),
+                esc(spec.singular().toLowerCase()), extra, Html.searchForm("/records/" + spec.key(), search, ""), header, rows));
     }
 
     public static String form(Request request, EntitySpec spec, Entity record, boolean isNew,

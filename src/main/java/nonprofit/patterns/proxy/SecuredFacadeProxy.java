@@ -70,9 +70,9 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public List<Entity> listRecords(EntitySpec spec) {
+    public List<Entity> listRecords(EntitySpec spec, String search) {
         requireForRecords(spec, "see records");
-        return real.listRecords(spec);
+        return real.listRecords(spec, search);
     }
 
     @Override
@@ -130,9 +130,9 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     }
 
     @Override
-    public List<Donation> donations() {
+    public List<Donation> donations(String search, String status) {
         require(Permission.VIEW, "see donations");
-        return real.donations();
+        return real.donations(search, status);
     }
 
     @Override
@@ -319,6 +319,24 @@ public class SecuredFacadeProxy implements NonProfitFacade {
     public void resetUserPassword(long userId, String password) {
         require(Permission.ADMINISTER, "manage user accounts");
         real.resetUserPassword(userId, password);
+    }
+
+    @Override
+    public AuditPage auditLog(String action, String search) {
+        require(Permission.ADMINISTER, "see the audit log");
+        return real.auditLog(action, search);
+    }
+
+    @Override
+    public SystemOverview systemOverview() {
+        require(Permission.ADMINISTER, "see the system settings");
+        return real.systemOverview();
+    }
+
+    @Override
+    public void choosePaymentGateway(String code) {
+        require(Permission.ADMINISTER, "change the payment gateway");
+        real.choosePaymentGateway(code);
     }
 
     @Override

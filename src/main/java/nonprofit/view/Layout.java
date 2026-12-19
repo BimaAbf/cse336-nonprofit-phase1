@@ -30,7 +30,9 @@ public final class Layout {
             new Link("Communication", "Messages & social", "/communication", "/communication", Permission.VIEW_PRIVATE),
             new Link("Admin", "Look-up tables", "/admin/lookups", "/admin/lookups"),
             new Link("Admin", "Action history", "/admin/history", "/admin/history"),
-            new Link("Admin", "Users and roles", "/admin/users", "/admin/users", Permission.ADMINISTER));
+            new Link("Admin", "Users and roles", "/admin/users", "/admin/users", Permission.ADMINISTER),
+            new Link("Admin", "Audit log", "/admin/audit", "/admin/audit", Permission.ADMINISTER),
+            new Link("Admin", "System", "/admin/system", "/admin/system", Permission.ADMINISTER));
 
     private Layout() {
     }

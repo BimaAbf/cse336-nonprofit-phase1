@@ -67,7 +67,9 @@ public class MvcSmokeTest extends WebTestCase {
     // ---------------------------------------------------------------- every page answers
     private List<String> adminUrls() {
         List<String> urls = new ArrayList<>(List.of("/", "/donations", "/donations/new", "/impact", "/communication",
-                "/admin/lookups", "/admin/history", "/admin/users", "/static/admin.css"));
+                "/admin/lookups", "/admin/history", "/admin/users", "/admin/audit", "/admin/system",
+                "/donations?q=a&status=Pledged", "/records/donors?q=a", "/admin/audit?action=DonationReceived",
+                "/static/admin.css"));
         for (String key : List.of("donors", "volunteers", "events", "beneficiaries")) {
             urls.add("/records/" + key);
             urls.add("/records/" + key + "/new");

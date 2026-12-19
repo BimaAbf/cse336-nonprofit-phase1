@@ -79,10 +79,10 @@ public class ProxyTest extends WebTestCase {
 
     public void testViewerReadsButCannotChangeOrSeePrivateData() {
         NonProfitFacade viewer = as("viewer");
-        assertFalse(viewer.listRecords(EntitySpecs.byKey("donors")).isEmpty());
+        assertFalse(viewer.listRecords(EntitySpecs.byKey("donors"), "").isEmpty());
         assertNotNull(viewer.eventOverview(1, "balanced"));
         assertNotNull(viewer.volunteerCertificate(1));
-        assertDenied(() -> viewer.listRecords(EntitySpecs.byKey("beneficiaries")));
+        assertDenied(() -> viewer.listRecords(EntitySpecs.byKey("beneficiaries"), ""));
         assertDenied(() -> viewer.communicationOverview());
         assertDenied(() -> viewer.changeEventState(3, "open"));
         assertDenied(() -> viewer.undoLastAction());

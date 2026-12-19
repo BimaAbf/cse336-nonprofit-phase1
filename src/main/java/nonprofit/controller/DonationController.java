@@ -25,7 +25,8 @@ public final class DonationController {
     }
 
     public void register(Router router) {
-        router.get("/donations", r -> Response.html(DonationViews.list(r, facade(r).donations(), names(r))));
+        router.get("/donations", r -> Response.html(DonationViews.list(r, facade(r).donations(r.param("q"), r.param("status")), names(r),
+                r.param("q"), r.param("status"))));
         router.get("/donations/new", this::form);
         router.post("/donations/new", this::record);
         router.post("/donations/{id}/receive", r -> {
