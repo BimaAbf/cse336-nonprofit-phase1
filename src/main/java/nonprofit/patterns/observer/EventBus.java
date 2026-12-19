@@ -1,6 +1,9 @@
 package nonprofit.patterns.observer;
 
+import java.time.LocalDateTime;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,6 +23,8 @@ public final class EventBus {
     private static volatile EventBus instance;
 
     private final Map<Class<? extends DomainEvent>, List<Observer>> observers = new ConcurrentHashMap<>();
+    /** Last observer failures, newest first (shown on the System admin page). */
+    private final Deque<String> failures = new ArrayDeque<>();
 
     private EventBus() {
     }
@@ -53,8 +58,9 @@ public final class EventBus {
     }
 
     /** Remove every subscription; the application calls this before wiring its observers. */
-    public void unsubscribeAll() {
+    public synchronized void unsubscribeAll() {
         observers.clear();
+        failures.clear();
     }
 
     /** Observers interested in this event: subscribed to its class or to a parent type. */
@@ -70,16 +76,27 @@ public final class EventBus {
 
     /**
      * Notify every interested observer. A failing observer (for example a message that cannot
-     * be sent) is reported and skipped, so it never cancels the donation that caused the event.
+     * be sent) is recorded and skipped, so it never cancels the donation that caused the event.
      */
     public void publish(DomainEvent event) {
         for (Observer observer : observersOf(event)) {
             try {
                 observer.update(event);
             } catch (RuntimeException e) {
-                System.err.println("Observer " + observer.getClass().getSimpleName()
+                recordFailure(LocalDateTime.now().withNano(0) + " " + observer.getClass().getSimpleName()
                         + " failed on " + event.name() + ": " + e.getMessage());
             }
         }
+    }
+
+    private synchronized void recordFailure(String line) {
+        failures.addFirst(line);
+        while (failures.size() > 20) {
+            failures.removeLast();
+        }
+    }
+
+    public synchronized List<String> failures() {
+        return List.copyOf(failures);
     }
 }

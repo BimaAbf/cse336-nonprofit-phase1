@@ -24,7 +24,7 @@ show the Phase 1 design patterns: **Strategy, Observer, Decorator, Factory, Sing
 | Money: `BigDecimal`, 2 decimals, EGP | Exact amounts, no floating-point rounding. |
 
 Email, SMS, WhatsApp and social media are **simulated**: messages are written to `data/outbox.txt`
-and printed in the console. Nothing leaves the computer, and there are no credentials anywhere.
+and listed on the communication page. Nothing leaves the computer, and there are no credentials anywhere.
 
 ## Run it (Windows)
 
@@ -36,6 +36,29 @@ run.cmd
 
 Then open **http://127.0.0.1:8080**. The first start loads the fictitious sample data. Stop the
 server with `Ctrl+C`.
+
+| Command | What it does |
+|---|---|
+| `build.cmd` | compiles `src\main\java` into `out\classes` |
+| `run.cmd` | builds, then starts the server on port 8080 (keeps existing data) |
+| `run.cmd --reset` | deletes `data\nonprofit.dat` and `data\outbox.txt`, reloads the sample data |
+| `run.cmd 9090` | uses another port |
+| `test.cmd` | builds, compiles the tests and runs all JUnit tests |
+
+The same without the scripts:
+
+```bat
+javac -encoding UTF-8 --release 17 -sourcepath src\main\java -d out\classes src\main\java\nonprofit\Main.java
+java -cp out\classes nonprofit.Main
+
+javac -encoding UTF-8 --release 17 -cp out\classes;lib\junit-3.8.1.jar -sourcepath src\test\java -d out\test-classes src\test\java\nonprofit\AllTests.java
+java -cp out\classes;out\test-classes;lib\junit-3.8.1.jar junit.textui.TestRunner nonprofit.AllTests
+```
+
+Run the commands from this folder: the program reads `config\settings.properties` and
+`web\admin.css` relative to it. The scripts find a JDK by themselves (`find-jdk.cmd`: `JAVA_HOME`,
+then the usual install folders, then `javac` on `PATH`). The server only listens on `127.0.0.1`
+(this computer) and is meant for local demonstration.
 
 ### Signing in (Phase 2)
 
@@ -51,27 +74,6 @@ accounts are created (local demo only; change the passwords on **Admin > Users a
 Passwords are stored only as salted PBKDF2 hashes. Five wrong passwords lock a username for five
 minutes; a session ends after eight idle hours or when the server restarts.
 
-| Command | What it does |
-|---|---|
-| `build.cmd` | compiles `src\main\java` into `out\classes` |
-| `run.cmd` | builds, then starts the server on port 8080 (keeps existing data) |
-| `run.cmd --reset` | deletes `data\nonprofit.dat` and `data\outbox.txt`, reloads the sample data |
-| `run.cmd 9090` | uses another port |
-| `test.cmd` | builds, compiles the tests and runs all JUnit tests |
-
-The same without the scripts:
-
-```bat
-javac -encoding UTF-8 --release 17 -sourcepath src\main\java -d out\classes src\main\java\nonprofit\App.java
-java -cp out\classes nonprofit.App
-
-javac -encoding UTF-8 --release 17 -cp out\classes;lib\junit-3.8.1.jar -sourcepath src\test\java -d out\test-classes src\test\java\nonprofit\AllTests.java
-java -cp out\classes;out\test-classes;lib\junit-3.8.1.jar junit.textui.TestRunner nonprofit.AllTests
-```
-
-Run the commands from this folder: the program reads `config\settings.properties` and
-`web\admin.css` relative to it. There is **no login**: the server only listens on
-`127.0.0.1` (this computer) and is meant for local demonstration.
 
 ## Folder tour
 

@@ -2,9 +2,7 @@ package nonprofit;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -43,7 +41,6 @@ import nonprofit.patterns.observer.DashboardCounters;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.ObserverWiring;
 import nonprofit.patterns.proxy.SecuredFacadeProxy;
-import nonprofit.patterns.singleton.Configuration;
 import nonprofit.patterns.strategy.communication.CommunicationStrategies;
 import nonprofit.security.SessionManager;
 
@@ -121,25 +118,5 @@ public final class App {
         server.createContext("/", new FrontController(router(), sessions));
         server.start();
         return server;
-    }
-
-    /** Usage: java -cp out\classes nonprofit.App [--reset] [port] */
-    public static void main(String[] args) throws IOException {
-        Configuration config = Configuration.getInstance();
-        Path dataDir = config.dataDir();
-        List<String> arguments = List.of(args);
-        if (arguments.contains("--reset")) {
-            Files.deleteIfExists(dataDir.resolve("nonprofit.dat"));
-            Files.deleteIfExists(dataDir.resolve("outbox.txt"));
-        }
-        App app = new App(dataDir);
-        if (app.store.donors().count() == 0) {
-            SampleData.load(app.store);
-            System.out.println("Fictitious sample data loaded into " + app.store.file().toAbsolutePath());
-        }
-        int port = arguments.stream().filter(a -> a.matches("\\d+")).findFirst().map(Integer::parseInt)
-                .orElse(Integer.parseInt(config.get("server.port", "8080")));
-        app.start(port);
-        System.out.println("Admin pages: http://127.0.0.1:" + port + "   (Ctrl+C to stop)");
     }
 }

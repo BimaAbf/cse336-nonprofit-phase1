@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Where the simulated channels "send" messages: one line per message in data/outbox.txt plus a
- * line printed in the console. Nothing leaves the computer.
+ * Where the simulated channels "send" messages: one line per message in data/outbox.txt (shown
+ * on the communication page). Nothing leaves the computer.
  */
 public class Outbox {
 
@@ -36,7 +36,6 @@ public class Outbox {
         } catch (IOException e) {
             throw new IllegalStateException("Cannot write the outbox " + file, e);
         }
-        System.out.println("[OUTBOX] " + channel + " -> " + to);
     }
 
     /** The last lines, newest first. */
