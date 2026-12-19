@@ -1,5 +1,6 @@
 package nonprofit;
 
+import java.net.CookieManager;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -16,14 +17,28 @@ public abstract class WebTestCase extends AppTestCase {
 
     private HttpServer server;
     private String base;
-    private final HttpClient following = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
-    private final HttpClient direct = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
+    private final CookieManager cookies = new CookieManager();
+    private final HttpClient following = HttpClient.newBuilder().cookieHandler(cookies)
+            .followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final HttpClient direct = HttpClient.newBuilder().cookieHandler(cookies)
+            .followRedirects(HttpClient.Redirect.NEVER).build();
 
     @Override
     protected void setUp() throws Exception {
         super.setUp();
         server = app.start(0);
         base = "http://127.0.0.1:" + server.getAddress().getPort();
+        signInAs("admin", "Admin#2026");
+    }
+
+    /** Sign in through the real sign-in page; the session cookie is kept for later requests. */
+    protected HttpResponse<String> signInAs(String username, String password) throws Exception {
+        cookies.getCookieStore().removeAll();
+        return post("/login", "username", username, "password", password, "next", "/");
+    }
+
+    protected void signOut() {
+        cookies.getCookieStore().removeAll();
     }
 
     @Override
@@ -34,6 +49,12 @@ public abstract class WebTestCase extends AppTestCase {
 
     protected HttpResponse<String> get(String path) throws Exception {
         return following.send(HttpRequest.newBuilder(URI.create(base + path)).GET().build(),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    }
+
+    /** GET without following a redirect. */
+    protected HttpResponse<String> getDirect(String path) throws Exception {
+        return direct.send(HttpRequest.newBuilder(URI.create(base + path)).GET().build(),
                 HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 

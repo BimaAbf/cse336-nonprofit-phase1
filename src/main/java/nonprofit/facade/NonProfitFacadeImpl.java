@@ -18,6 +18,8 @@ import nonprofit.model.Event;
 import nonprofit.model.LookupItem;
 import nonprofit.model.Message;
 import nonprofit.model.Recipient;
+import nonprofit.model.Role;
+import nonprofit.model.User;
 import nonprofit.model.Volunteer;
 import nonprofit.model.repository.DataStore;
 import nonprofit.model.repository.LookupTable;
@@ -32,6 +34,7 @@ import nonprofit.model.service.EventService;
 import nonprofit.model.service.LookupService;
 import nonprofit.model.service.Outbox;
 import nonprofit.model.service.RecordService;
+import nonprofit.model.service.UserService;
 import nonprofit.model.service.VolunteerService;
 import nonprofit.model.spec.EntitySpec;
 import nonprofit.patterns.command.AssignVolunteerCommand;
@@ -72,7 +75,7 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
                              VolunteerService volunteers, BeneficiaryService beneficiaries,
                              CommunicationService communication, DocumentService documents,
                              LookupService lookups, RecordService records, DashboardService dashboard,
-                             CommandInvoker commands) {
+                             UserService users, CommandInvoker commands) {
     }
 
     private final DataStore store;
@@ -86,6 +89,7 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
     private final LookupService lookups;
     private final RecordService records;
     private final DashboardService dashboard;
+    private final UserService users;
     private final CommandInvoker commands;
 
     public NonProfitFacadeImpl(Subsystems s) {
@@ -100,6 +104,7 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
         this.lookups = s.lookups();
         this.records = s.records();
         this.dashboard = s.dashboard();
+        this.users = s.users();
         this.commands = s.commands();
     }
 
@@ -353,6 +358,33 @@ public class NonProfitFacadeImpl implements NonProfitFacade {
             throw new ValidationException(List.of("Write the post and choose at least one platform."));
         }
         return communication.postSocial(platforms, text).size();
+    }
+
+    // ---- User accounts ----
+
+    @Override
+    public List<User> users() {
+        return users.list();
+    }
+
+    @Override
+    public User createUser(String username, String displayName, Role role, String password) {
+        return users.create(username, displayName, role, password);
+    }
+
+    @Override
+    public void changeUserRole(long userId, Role role) {
+        users.changeRole(userId, role);
+    }
+
+    @Override
+    public void setUserActive(long userId, boolean active) {
+        users.setActive(userId, active);
+    }
+
+    @Override
+    public void resetUserPassword(long userId, String password) {
+        users.resetPassword(userId, password);
     }
 
     // ---- Action history ----

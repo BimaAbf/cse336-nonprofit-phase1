@@ -8,6 +8,7 @@ import java.util.List;
 
 import com.sun.net.httpserver.HttpServer;
 
+import nonprofit.controller.AuthController;
 import nonprofit.controller.BeneficiaryController;
 import nonprofit.controller.CommunicationController;
 import nonprofit.controller.CrudController;
@@ -19,6 +20,7 @@ import nonprofit.controller.FrontController;
 import nonprofit.controller.HistoryController;
 import nonprofit.controller.LookupController;
 import nonprofit.controller.Router;
+import nonprofit.controller.UsersController;
 import nonprofit.controller.VolunteerController;
 import nonprofit.facade.NonProfitFacade;
 import nonprofit.facade.NonProfitFacadeImpl;
@@ -32,6 +34,7 @@ import nonprofit.model.service.EventService;
 import nonprofit.model.service.LookupService;
 import nonprofit.model.service.Outbox;
 import nonprofit.model.service.RecordService;
+import nonprofit.model.service.UserService;
 import nonprofit.model.service.VolunteerService;
 import nonprofit.patterns.command.CommandInvoker;
 import nonprofit.patterns.factory.channel.ChannelFactory;
@@ -39,8 +42,10 @@ import nonprofit.patterns.factory.donation.DonationMethodFactory;
 import nonprofit.patterns.observer.DashboardCounters;
 import nonprofit.patterns.observer.EventBus;
 import nonprofit.patterns.observer.ObserverWiring;
+import nonprofit.patterns.proxy.SecuredFacadeProxy;
 import nonprofit.patterns.singleton.Configuration;
 import nonprofit.patterns.strategy.communication.CommunicationStrategies;
+import nonprofit.security.SessionManager;
 
 /**
  * Composition root and entry point. This is the one place where objects are created and
@@ -63,6 +68,8 @@ public final class App {
     public final DashboardService dashboard;
     public final DocumentService documents;
     public final CommandInvoker commands;
+    public final UserService users;
+    public final SessionManager sessions;
     /** The single entry point the controllers use (Facade pattern). */
     public final NonProfitFacade facade;
 
@@ -83,13 +90,18 @@ public final class App {
         dashboard = new DashboardService(store, counters);
         documents = new DocumentService(donations, volunteers, events);
         commands = new CommandInvoker();
+        users = new UserService(store, bus);
+        users.ensureDefaultAccounts();
+        sessions = new SessionManager(users);
         facade = new NonProfitFacadeImpl(new NonProfitFacadeImpl.Subsystems(store, outbox, donations, events,
-                volunteers, beneficiaries, communication, documents, lookups, records, dashboard, commands));
+                volunteers, beneficiaries, communication, documents, lookups, records, dashboard, users, commands));
     }
 
     public Router router() {
         Router router = new Router();
-        FacadeSource facades = request -> facade;
+        // Proxy: every request gets a protection proxy for its signed-in user, in front of the real facade.
+        FacadeSource facades = request -> new SecuredFacadeProxy(facade, request.user());
+        new AuthController(sessions).register(router);
         new DashboardController(facades).register(router);
         new CrudController(facades).register(router);
         new DonationController(facades).register(router);
@@ -99,13 +111,14 @@ public final class App {
         new CommunicationController(facades).register(router);
         new LookupController(facades).register(router);
         new HistoryController(facades).register(router);
+        new UsersController(facades).register(router);
         return router;
     }
 
     /** Start the web server on 127.0.0.1 (port 0 = any free port, used by the tests). */
     public HttpServer start(int port) throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        server.createContext("/", new FrontController(router()));
+        server.createContext("/", new FrontController(router(), sessions));
         server.start();
         return server;
     }

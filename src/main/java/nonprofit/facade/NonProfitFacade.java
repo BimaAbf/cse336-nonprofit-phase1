@@ -14,6 +14,8 @@ import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.LookupItem;
 import nonprofit.model.Message;
+import nonprofit.model.Role;
+import nonprofit.model.User;
 import nonprofit.model.Volunteer;
 import nonprofit.model.VolunteerAssignment;
 import nonprofit.model.repository.LookupTable;
@@ -33,8 +35,8 @@ import nonprofit.patterns.template.PrintedDocument;
  *      DashboardService, the DataStore and the CommandInvoker). Each method here is one thing a
  *      page needs ("everything to show on the event page", "register this attendee"); the
  *      implementation decides which subsystems to call and in which order.
- * Implemented by NonProfitFacadeImpl. Declared as an interface so other classes can stand in
- * front of it (the protection Proxy in the next step implements it too).
+ * Implemented by NonProfitFacadeImpl. Declared as an interface so SecuredFacadeProxy (Proxy
+ * pattern) can stand in front of it with the same methods.
  */
 public interface NonProfitFacade {
 
@@ -173,6 +175,18 @@ public interface NonProfitFacade {
 
     /** Returns how many platforms the post went to. */
     int postOnSocialMedia(List<String> platforms, String text);
+
+    // ---- User accounts ----
+
+    List<User> users();
+
+    User createUser(String username, String displayName, Role role, String password);
+
+    void changeUserRole(long userId, Role role);
+
+    void setUserActive(long userId, boolean active);
+
+    void resetUserPassword(long userId, String password);
 
     // ---- Action history (Command) ----
 

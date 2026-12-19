@@ -4,7 +4,16 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /** What a controller returns: an HTML page (or CSS), or a redirect with an optional flash message. */
-public record Response(int status, String contentType, byte[] body, String location) {
+public record Response(int status, String contentType, byte[] body, String location, String cookie) {
+
+    public Response(int status, String contentType, byte[] body, String location) {
+        this(status, contentType, body, location, null);
+    }
+
+    /** The same response, also setting a cookie (the value of a Set-Cookie header). */
+    public Response withCookie(String setCookie) {
+        return new Response(status, contentType, body, location, setCookie);
+    }
 
     public static Response html(String page) {
         return html(200, page);

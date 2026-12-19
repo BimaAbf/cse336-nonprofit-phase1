@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import nonprofit.core.NotFoundException;
+import nonprofit.model.User;
 
 /** An HTTP request as the controllers see it: method, path, query/form parameters. */
 public final class Request {
@@ -19,18 +20,43 @@ public final class Request {
     private final Map<String, List<String>> query;
     private final Map<String, List<String>> form;
     private final Map<String, String> pathParams = new HashMap<>();
+    private final Map<String, String> cookies = new HashMap<>();
+    private User user;
 
     public Request(String method, String path, String rawQuery, String rawBody, String referer) {
+        this(method, path, rawQuery, rawBody, referer, null);
+    }
+
+    public Request(String method, String path, String rawQuery, String rawBody, String referer, String cookieHeader) {
         this.method = method;
         this.path = path;
         this.referer = referer == null ? "" : referer;
         this.query = parse(rawQuery);
         this.form = parse(rawBody);
+        if (cookieHeader != null) {
+            for (String pair : cookieHeader.split(";")) {
+                int eq = pair.indexOf('=');
+                if (eq > 0) {
+                    cookies.put(pair.substring(0, eq).trim(), pair.substring(eq + 1).trim());
+                }
+            }
+        }
     }
 
     public String method() { return method; }
     public String path() { return path; }
     public String referer() { return referer; }
+
+    public String cookie(String name) {
+        return cookies.getOrDefault(name, "");
+    }
+
+    /** The signed-in user, or null on the sign-in page. */
+    public User user() { return user; }
+
+    void setUser(User user) {
+        this.user = user;
+    }
 
     void setPathParams(Map<String, String> params) {
         pathParams.clear();

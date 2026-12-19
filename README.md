@@ -37,6 +37,20 @@ run.cmd
 Then open **http://127.0.0.1:8080**. The first start loads the fictitious sample data. Stop the
 server with `Ctrl+C`.
 
+### Signing in (Phase 2)
+
+Every page needs a signed-in account. When the data file has no accounts, these three sample
+accounts are created (local demo only; change the passwords on **Admin > Users and roles**):
+
+| Username | Password | Role | May do |
+|---|---|---|---|
+| `admin` | `Admin#2026` | Admin | Everything, including deletes, look-up tables and user accounts |
+| `staff` | `Staff#2026` | Staff | Day-to-day work: record, register, assign, check in, send, undo |
+| `viewer` | `Viewer#2026` | Viewer | Read only, without beneficiaries' personal data or the message log |
+
+Passwords are stored only as salted PBKDF2 hashes. Five wrong passwords lock a username for five
+minutes; a session ends after eight idle hours or when the server restarts.
+
 | Command | What it does |
 |---|---|
 | `build.cmd` | compiles `src\main\java` into `out\classes` |

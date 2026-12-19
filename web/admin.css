@@ -53,7 +53,7 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .flash.error { background: var(--err-bg); color: var(--danger); }
 .flash .inline-form { margin-left: 8px; }
 form.stacked label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
-form.stacked input[type=text], form.stacked input[type=email], form.stacked input[type=number],
+form.stacked input[type=text], form.stacked input[type=password], form.stacked input[type=email], form.stacked input[type=number],
 form.stacked input[type=date], form.stacked input[type=datetime-local], form.stacked select, form.stacked textarea {
   width: 100%; max-width: 520px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
 form.stacked textarea { min-height: 90px; }
@@ -63,6 +63,7 @@ form.stacked textarea { min-height: 90px; }
 .hint { color: var(--muted); font-size: 13px; }
 .inline-form { display: inline; }
 .inline-form input[type=number] { width: 70px; padding: 3px 6px; }
+.inline-form input[type=password] { width: 140px; padding: 3px 6px; }
 .pattern-note { border-left: 4px solid var(--accent); background: #fffaf0; padding: 8px 12px; margin: 0 0 16px; font-size: 13px; color: #5c4209; }
 pre.message { white-space: pre-wrap; background: #f7f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 4px 0 0; font: 13px/1.45 Consolas, monospace; max-height: 220px; overflow: auto; }
 details summary { cursor: pointer; color: var(--brand); }
@@ -76,3 +77,9 @@ dl.facts dd { margin: 0; }
   .grid-2 { grid-template-columns: 1fr; }
   dl.facts { grid-template-columns: 1fr; }
 }
+
+/* Phase 2: signed-in account box and sign-in page */
+.account { margin: 18px 20px 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); font-size: 14px; }
+.account small { display: block; opacity: .75; margin-bottom: 6px; }
+.login-page { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+.login-box { width: 100%; max-width: 380px; margin-top: 10vh; padding: 0 16px; }

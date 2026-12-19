@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import nonprofit.core.AccessDeniedException;
 import nonprofit.core.DomainException;
 import nonprofit.core.NotFoundException;
 import nonprofit.view.ErrorView;
@@ -55,6 +56,12 @@ public final class Router {
             return handler.handle(request);
         } catch (NotFoundException e) {
             return Response.html(404, ErrorView.render(request, e.getMessage()));
+        } catch (AccessDeniedException e) {
+            if ("POST".equals(request.method())) {
+                String back = request.referer().isBlank() ? "/" : request.referer();
+                return Response.redirect(back, e.getMessage(), "error");
+            }
+            return Response.html(403, ErrorView.render(request, e.getMessage()));
         } catch (DomainException | IllegalArgumentException e) {
             if ("POST".equals(request.method())) {
                 String back = request.referer().isBlank() ? "/" : request.referer();

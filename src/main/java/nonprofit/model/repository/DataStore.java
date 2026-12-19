@@ -24,6 +24,7 @@ import nonprofit.model.Event;
 import nonprofit.model.EventRegistration;
 import nonprofit.model.LookupItem;
 import nonprofit.model.Message;
+import nonprofit.model.User;
 import nonprofit.model.Volunteer;
 import nonprofit.model.VolunteerAssignment;
 
@@ -49,6 +50,8 @@ public final class DataStore {
         final Repository<Message> messages = new Repository<>("Message");
         final Repository<AuditEntry> audit = new Repository<>("AuditEntry");
         final Map<LookupTable, Repository<LookupItem>> lookups = new EnumMap<>(LookupTable.class);
+        /** Added in Phase 2: null when an older data file is read, see the DataStore constructor. */
+        Repository<User> users = new Repository<>("User");
 
         Tables() {
             for (LookupTable table : LookupTable.values()) {
@@ -64,6 +67,9 @@ public final class DataStore {
     private DataStore(Path file, Tables tables) {
         this.file = file;
         this.tables = tables;
+        if (tables.users == null) {
+            tables.users = new Repository<>("User");
+        }
         Runnable save = this::saveUnlessBatching;
         for (Repository<?> repository : repositories()) {
             repository.onChange(save);
@@ -115,7 +121,7 @@ public final class DataStore {
         List<Repository<?>> all = new ArrayList<>(List.of(
                 tables.donors, tables.donations, tables.volunteers, tables.events,
                 tables.registrations, tables.assignments, tables.beneficiaries,
-                tables.distributions, tables.messages, tables.audit));
+                tables.distributions, tables.messages, tables.audit, tables.users));
         all.addAll(tables.lookups.values());
         return all;
     }
@@ -131,6 +137,7 @@ public final class DataStore {
     public Repository<Distribution> distributions() { return tables.distributions; }
     public Repository<Message> messages() { return tables.messages; }
     public Repository<AuditEntry> audit() { return tables.audit; }
+    public Repository<User> users() { return tables.users; }
 
     public Repository<LookupItem> lookup(LookupTable table) {
         return tables.lookups.get(table);

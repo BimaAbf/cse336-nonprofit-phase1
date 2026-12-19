@@ -19,6 +19,8 @@ public abstract class AppTestCase extends TestCase {
     @Override
     protected void setUp() throws Exception {
         Configuration.getInstance().reload();
+        // fast password hashing in tests only (the real default is 600,000 PBKDF2 iterations)
+        Configuration.getInstance().set("security.pbkdf2.iterations", "1000");
         dataDir = Files.createTempDirectory("nonprofit-test");
         app = new App(dataDir);
         SampleData.load(app.store);
